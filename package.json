@@ -1,0 +1,28 @@
+{
+  "name": "sentinel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sentinel — an AI trading agent for HSKSwap that can't be baited: every trade must pass a market-integrity check the AI cannot override.",
+  "type": "module",
+  "scripts": {
+    "check:llm": "tsx agent/scripts/check-llm.ts",
+    "check:market": "tsx agent/scripts/check-market.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test agent/test/*.test.ts",
+    "agent": "tsx agent/run.ts",
+    "once": "tsx agent/run.ts --once",
+    "serve": "tsx agent/serve.ts",
+    "build:api": "node scripts/build-api.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "viem": "^2.21.55"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

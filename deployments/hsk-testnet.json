@@ -1,0 +1,12 @@
+{
+  "network": "HSK Chain Testnet",
+  "chainId": 133,
+  "SentinelLog": {
+    "address": "0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09",
+    "deployTx": "0x611d887f91e8ab2d8b82bf5daf41baec5415c128b94f7dfa59d1b67fc9be4f03",
+    "deployer": "0xb7B9926bDA6aAC45c74dEd5D707c6B0edDe659a4",
+    "agent": "0xb7B9926bDA6aAC45c74dEd5D707c6B0edDe659a4",
+    "policyHash": "0xe8152c2efabf4ddfe26fc7e3f294e6e91cd54c060c21f50b50fd92e97252106f",
+    "explorer": "https://testnet-explorer.hsk.xyz/address/0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09"
+  }
+}
