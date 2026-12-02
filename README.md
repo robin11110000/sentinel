@@ -6,7 +6,7 @@ Sentinel is an autonomous AI trading agent for [HSKSwap](https://app.hskswap.com
 
 > **The AI judges. The rules decide. The chain remembers.**
 
-- 🌐 **Live dashboard:** _Vercel URL (added after deploy)_
+- 🌐 **Live dashboard:** https://sentinel-alpha-pink.vercel.app
 - 📜 **SentinelLog contract (HSK testnet):** [`0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09`](https://testnet-explorer.hsk.xyz/address/0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09)
 - 🎥 **Demo video:** _link_
 
