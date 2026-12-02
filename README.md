@@ -125,7 +125,7 @@ Vercel: `npm run build:api` bundles `server/vercel/*` into `api/`; `public/` is 
 - **Profits are small by design** — these pools are thin, so safe sizes are tens of dollars. Sentinel's value is the trades it *doesn't* make.
 - Integrity checks are heuristics with hand-set thresholds; they reduce manipulation risk, they don't eliminate it.
 - Exchange prices are fetched off-chain; the evidence hash makes them auditable after the fact, not trustless.
-- `SentinelLog` is on HSK testnet for the hackathon; a mainnet deployment script is ready for Demo Day.
+- `SentinelLog` is deployed on HSK testnet for the hackathon; the same contract can be deployed to mainnet unchanged.
 
 ## Roadmap
 
