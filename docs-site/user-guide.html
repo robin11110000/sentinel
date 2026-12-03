@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using Sentinel · Sentinel Docs</title>
+  <meta name="description" content="https://sentinel-alpha-pink.vercel.app. No account or wallet is needed." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html" aria-current="page">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="4-using-sentinel">Using Sentinel</h1>
+<h2 id="the-public-website"><a class="anchor" href="#the-public-website" aria-label="Link to this section">#</a>The public website</h2>
+<p><a href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">https://sentinel-alpha-pink.vercel.app<span class="ext" aria-hidden="true">↗</span></a>. No account or wallet is needed.</p>
+<h3 id="live"><a class="anchor" href="#live" aria-label="Link to this section">#</a>Live</h3>
+<ul>
+<li><strong>Top bar.</strong> A live indicator shows the latest HSK mainnet block Sentinel read and how long ago.</li>
+<li><strong>Headline numbers.</strong> Decisions recorded on-chain (with a link to verify on the explorer), how many were refusals, and how many were trades.</li>
+<li><strong>Market cards</strong>, one per market:<ul>
+<li><p><strong>Status:</strong> <em>Passes all checks</em> (green), <em>Refusing</em> (red) or <em>No opportunity</em> (grey).</p>
+</li>
+<li><p><strong>Verdict sentence:</strong> what it would do and why.</p>
+</li>
+<li><p><strong>Price-gap meter:</strong></p>
+<ul>
+<li>◆ the HSKSwap price;</li>
+<li>● each trusted exchange;</li>
+<li>○ (red) an exchange excluded as untrusted;</li>
+<li>the striped band is where a gap is too small to trade after fees.</li>
+</ul>
+<p>Hover over a marker for its exact price.</p>
+</li>
+<li><p><strong>Checks:</strong> click any check to see its reason and numbers.</p>
+</li>
+<li><p><strong>Pool ↗:</strong> the pool contract on the HSK mainnet explorer.</p>
+</li>
+</ul>
+</li>
+<li><strong>Stale-oracle notice.</strong> Shown when HSK Chain&#39;s on-chain price feeds are out of date.</li>
+<li><strong>Latest decisions.</strong> The five most recent on-chain entries.</li>
+</ul>
+<h3 id="decision-record"><a class="anchor" href="#decision-record" aria-label="Link to this section">#</a>Decision record</h3>
+<ul>
+<li><strong>Summary:</strong> the number of entries, the latest chain hash, the active risk-policy hash, and the contract.</li>
+<li><strong>Filters:</strong> <em>All / Trades / Refusals</em>, and by market.</li>
+<li><strong>Each entry:</strong><ul>
+<li>Trades: what was bought or sold, and at what price compared with the exchanges.</li>
+<li>Refusals: the reasons.</li>
+<li>Every entry has a link to its transaction on the HSK testnet explorer.</li>
+</ul>
+</li>
+</ul>
+<h3 id="how-it-works"><a class="anchor" href="#how-it-works" aria-label="Link to this section">#</a>How it works</h3>
+<p>The decision pipeline, the four threats Sentinel guards against, its honest limits, and the contract and pool addresses.</p>
+<h3 id="ask-sentinel"><a class="anchor" href="#ask-sentinel" aria-label="Link to this section">#</a>Ask Sentinel</h3>
+<p>Click <strong>Ask Sentinel</strong> in the top bar. Pick a suggested question or type your own (up to 500 characters). Answers come from live data. The chat is read-only.</p>
+<h2 id="the-owner-console"><a class="anchor" href="#the-owner-console" aria-label="Link to this section">#</a>The owner console</h2>
+<p>Available only when you run your own agent (see <a href="self-hosting.html">Running your own agent</a>). Open <code>http://localhost:8787</code> and choose the <strong>Console</strong> tab.</p>
+<h3 id="what-you-see"><a class="anchor" href="#what-you-see" aria-label="Link to this section">#</a>What you see</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Section</th>
+<th>Contents</th>
+</tr>
+</thead><tbody><tr>
+<td>Header</td>
+<td>Mode (paper / fork) and whether the agent is paused. <strong>Run a cycle now</strong> triggers an immediate decision cycle.</td>
+</tr>
+<tr>
+<td>Portfolio</td>
+<td>Value · vs. just holding · better than exchange price (estimate, not locked-in profit) · loss today against the limit</td>
+</tr>
+<tr>
+<td>Holdings</td>
+<td>Each asset&#39;s amount and value, and the average cost of units the agent bought</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Max per trade, minimum edge, cooldown, daily loss limit, stop-loss, allowed markets</td>
+</tr>
+<tr>
+<td>Recent decisions</td>
+<td>The agent&#39;s own decisions, with the reason (failed check, risk limit or AI reason) and whether it was recorded on-chain</td>
+</tr>
+</tbody></table></div>
+<h3 id="talking-to-your-agent"><a class="anchor" href="#talking-to-your-agent" aria-label="Link to this section">#</a>Talking to your agent</h3>
+<p>Ask questions or give instructions in plain language. Suggested prompts are shown under the chat.</p>
+<p><strong>Questions:</strong> <em>&quot;How am I doing?&quot;</em>, <em>&quot;Why didn&#39;t you trade WHSK?&quot;</em>, <em>&quot;What are my limits?&quot;</em></p>
+<p><strong>Instructions</strong></p>
+<div class="table-wrap"><table><thead><tr>
+<th>Setting</th>
+<th>Example</th>
+<th>Allowed range</th>
+</tr>
+</thead><tbody><tr>
+<td>Max per trade</td>
+<td>&quot;Max $20 per trade&quot;</td>
+<td>$5 – $500</td>
+</tr>
+<tr>
+<td>Minimum edge</td>
+<td>&quot;Be pickier&quot;</td>
+<td>0.05% – 5%</td>
+</tr>
+<tr>
+<td>Cooldown</td>
+<td>&quot;Trade less often&quot;</td>
+<td>60 s – 24 h</td>
+</tr>
+<tr>
+<td>Daily loss limit</td>
+<td>&quot;Stop if I lose $5 today&quot;</td>
+<td>$1 – $200</td>
+</tr>
+<tr>
+<td>Stop-loss</td>
+<td>&quot;Stop-loss at 2%&quot;</td>
+<td>0.5% – 20%</td>
+</tr>
+<tr>
+<td>Allowed markets</td>
+<td>&quot;Only trade ETH and BTC&quot;</td>
+<td>WHSK/USDT, WETH/USDT, WBTC/USDT</td>
+</tr>
+<tr>
+<td>Pause / resume</td>
+<td>&quot;Pause trading&quot; / &quot;Resume&quot;</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p>Values outside the allowed range are clamped to the nearest bound.</p>
+<h3 id="confirmation-rule"><a class="anchor" href="#confirmation-rule" aria-label="Link to this section">#</a>Confirmation rule</h3>
+<ul>
+<li><strong>Safer changes apply at once.</strong> Examples: a smaller order, a longer cooldown, fewer markets, pausing.</li>
+<li><strong>Riskier changes wait for you.</strong> Examples: a bigger order, a lower minimum edge, a shorter cooldown, a higher loss limit or stop-loss, adding a market, resuming. Sentinel replies <em>&quot;Not applied yet…&quot;</em> and lists the change. Reply <strong>confirm</strong> to apply it.</li>
+<li>Each applied change commits the new risk-policy hash on HSK Chain, and the reply includes the transaction.</li>
+</ul>
+<h3 id="resetting-the-paper-portfolio"><a class="anchor" href="#resetting-the-paper-portfolio" aria-label="Link to this section">#</a>Resetting the paper portfolio</h3>
+<p>The paper portfolio is stored in <code>data/state-paper.json</code>, and its decisions in <code>data/decisions-paper.jsonl</code>. To start fresh, stop the agent, move or delete both files, and start it again. The agent then rebuilds its starting portfolio: 300 USDT plus $100 each of WHSK, WETH and WBTC at current prices.</p>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="how-it-works.html"><span>Previous</span>How Sentinel decides</a>
+        <a class="pager-link next" href="self-hosting.html"><span>Next</span>Running your own agent</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#the-public-website">The public website</a></li><li><a href="#the-owner-console">The owner console</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

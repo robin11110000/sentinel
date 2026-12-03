@@ -3,115 +3,247 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sentinel — the trading agent that can't be baited</title>
-  <meta name="description" content="An AI trading agent for HSKSwap on HSK Chain. Every trade must pass a market-integrity check the AI cannot override, and every decision — including refusals — is recorded on-chain." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%2334d399'/></svg>" />
-  <link rel="stylesheet" href="/style.css" />
+  <title>Sentinel — AI trading agent for HSKSwap</title>
+  <meta name="description" content="An AI trading agent for HSKSwap on HSK Chain. Every trade must pass integrity checks the AI cannot override, and its decisions are recorded on-chain." />
+  <meta property="og:title" content="Sentinel — AI trading agent for HSKSwap" />
+  <meta property="og:description" content="Refuses bait, bad prices and fake edge — and records every trade and refusal on HSK Chain." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=3" />
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-inner">
-      <div class="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" /></svg>
-        <div>
-          <h1>Sentinel</h1>
-          <p>The AI trading agent for HSKSwap that can't be baited</p>
-        </div>
-      </div>
-      <div class="status">
-        <span class="chip" id="mode-chip">Public view</span>
-        <span class="chip"><span class="dot" id="live-dot"></span><span id="block">HSK mainnet · connecting…</span></span>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#live" aria-label="Sentinel home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <span>Sentinel</span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#live" data-view="live">Live</a>
+        <a href="#record" data-view="record">Decision record</a>
+        <a href="#how" data-view="how">How it works</a>
+        <a href="#console" data-view="console" id="console-tab" hidden>Console</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="live-pill" id="live-pill" title="Data source"><span class="pulse"></span><span id="live-text">Connecting…</span></span>
+        <button class="btn btn-primary btn-sm" id="open-chat" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <span>Ask Sentinel</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="intro">
-      <p>
-        HSKSwap pools are thin — about <strong>$300</strong> moves the WETH or WBTC pool by 1%, and about <strong>$2,100</strong> moves WHSK — so one large swap can move a price.
-        Sentinel trades the gap between HSKSwap and major exchanges, but <strong>every trade must pass integrity checks the AI cannot override</strong>,
-        and <strong>every decision, including refusals, is hash-chained on HSK Chain</strong>.
-      </p>
-    </section>
-
-    <section id="owner" class="owner" hidden>
-      <div class="section-head">
-        <h2>Owner console</h2>
-        <div class="row-actions">
-          <button id="run-now" class="btn">Run a cycle now</button>
+  <main id="main" class="container">
+    <!-- LIVE -->
+    <section class="view" id="view-live" aria-labelledby="live-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">AI trading agent · HSKSwap on HSK Chain</p>
+          <h1 id="live-title">Trades only when the market is honest. Refuses when it isn't.</h1>
+          <p class="lede">Sentinel compares HSKSwap prices with major exchanges. Every trade has to pass safety checks the AI can't override, and every trade and refusal is recorded on HSK Chain.</p>
+        </div>
+        <div class="kpis" id="kpis">
+          <div class="kpi"><span class="kpi-label">Decisions</span><span class="kpi-value skel-text">—</span></div>
+          <div class="kpi"><span class="kpi-label">Refused</span><span class="kpi-value skel-text">—</span></div>
+          <div class="kpi"><span class="kpi-label">Traded</span><span class="kpi-value skel-text">—</span></div>
         </div>
       </div>
-      <div class="owner-grid">
-        <div class="card" id="portfolio"></div>
-        <div class="card chat-card">
-          <h3>Talk to Sentinel <span class="muted">(owner — can change settings)</span></h3>
-          <div class="chat-log" id="owner-log"></div>
-          <form class="chat-form" id="owner-form">
-            <input id="owner-input" autocomplete="off" placeholder='e.g. "How am I doing?", "only trade ETH", "lower my risk", "pause"' maxlength="500" />
-            <button class="btn">Send</button>
-          </form>
-        </div>
-      </div>
-    </section>
 
-    <section>
       <div class="section-head">
-        <h2>Live verdicts</h2>
-        <span class="muted" id="updated">—</span>
+        <div>
+          <h2>Markets right now</h2>
+          <p class="sub" id="snap-sub">Reading HSK mainnet and 5 exchanges…</p>
+        </div>
       </div>
       <div class="markets" id="markets">
-        <div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div>
+        <div class="card market skeleton"></div>
+        <div class="card market skeleton"></div>
+        <div class="card market skeleton"></div>
       </div>
-      <div class="oracles card" id="oracles"></div>
+
+      <div class="notice" id="oracle-notice" hidden></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Latest decisions</h2>
+          <p class="sub">Recorded on HSK Chain — anyone can verify them.</p>
+        </div>
+        <a class="link-arrow" href="#record">Full record <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="card feed" id="feed-preview"><div class="empty">Loading…</div></div>
     </section>
 
-    <section class="split">
-      <div>
-        <div class="section-head">
-          <h2>On-chain decision log</h2>
-          <a class="muted" id="contract-link" target="_blank" rel="noopener">contract ↗</a>
+    <!-- RECORD -->
+    <section class="view" id="view-record" aria-labelledby="record-title" hidden>
+      <div class="page-head">
+        <h1 id="record-title">Decision record</h1>
+        <p class="lede">Trades and refusals are written to the <code>SentinelLog</code> contract on HSK Chain. Each entry is chained to the one before it, so no entry can be changed, removed or reordered without breaking the chain.</p>
+      </div>
+      <div class="chain-grid" id="chain-meta">
+        <div class="card stat-card"><span class="kpi-label">Entries</span><span class="kpi-value skel-text">—</span></div>
+        <div class="card stat-card"><span class="kpi-label">Chain head</span><span class="mono skel-text">—</span></div>
+        <div class="card stat-card"><span class="kpi-label">Active risk policy</span><span class="mono skel-text">—</span></div>
+        <div class="card stat-card"><span class="kpi-label">Contract</span><span class="mono skel-text">—</span></div>
+      </div>
+      <div class="toolbar">
+        <div class="segmented" role="tablist" aria-label="Filter by type">
+          <button role="tab" aria-selected="true" data-filter="all">All</button>
+          <button role="tab" aria-selected="false" data-filter="trade">Trades</button>
+          <button role="tab" aria-selected="false" data-filter="refuse">Refusals</button>
         </div>
-        <div class="card log-card">
-          <div class="chain-meta" id="chain-meta">Loading from HSK testnet…</div>
-          <div class="table-scroll">
-            <table class="log">
-              <thead><tr><th>#</th><th>Time</th><th>Market</th><th>Decision</th><th>Why</th><th>Price / ref</th><th>Tx</th></tr></thead>
-              <tbody id="log-body"></tbody>
-            </table>
-          </div>
+        <label class="select-wrap">
+          <span class="visually-hidden">Market</span>
+          <select id="market-filter">
+            <option value="">All markets</option>
+            <option>WHSK/USDT</option><option>WETH/USDT</option><option>WBTC/USDT</option>
+          </select>
+        </label>
+      </div>
+      <div class="card feed" id="feed-full"><div class="empty">Loading…</div></div>
+      <p class="footnote">Not recorded: “no opportunity” holds, and repeats of the same refusal within 30 minutes. Each entry stores a fingerprint of the full evidence. Prices are pool price and exchange reference at decision time. Contract on HSK testnet; market data from HSK mainnet.</p>
+    </section>
+
+    <!-- HOW -->
+    <section class="view" id="view-how" aria-labelledby="how-title" hidden>
+      <div class="page-head">
+        <h1 id="how-title">How Sentinel decides</h1>
+        <p class="lede">HSKSwap is young and thin — a few hundred dollars can move a pool by 1%. That makes an AI trader easy to exploit. Sentinel is built to say no.</p>
+      </div>
+
+      <ol class="pipeline">
+        <li><span class="step-n">1</span><h3>Watch</h3><p>Pool price, its own 1/5/15-minute averages, depth and recent swaps on HSK mainnet. Prices from up to 5 exchanges.</p></li>
+        <li><span class="step-n">2</span><h3>Check</h3><p>Do exchanges agree? Is the price stable? Any bait swaps? Is the gap still worth it after fees and its own impact?</p></li>
+        <li><span class="step-n">3</span><h3>Limit</h3><p>Max order, position caps, cooldown, daily loss limit and stop-loss. Written in code, not in a prompt.</p></li>
+        <li><span class="step-n">4</span><h3>Review</h3><p>The AI reads the evidence and can only confirm or skip. It can't resize, flip sides or override a failed check.</p></li>
+        <li><span class="step-n">5</span><h3>Execute</h3><p>Real HSKSwap quote, then a swap with a strict minimum output so a sandwich makes it revert.</p></li>
+        <li><span class="step-n">6</span><h3>Record</h3><p>The decision and a fingerprint of its evidence are chained into <code>SentinelLog</code> on HSK Chain.</p></li>
+      </ol>
+
+      <h2 class="h2-space">What it protects against</h2>
+      <div class="threats">
+        <article class="card threat">
+          <h3>Bait moves</h3>
+          <p class="threat-what">Someone pushes the pool price so a bot chases it, then dumps on the bot.</p>
+          <p class="threat-how"><strong>Sentinel</strong> refuses if the price is more than 1% from its 5-minute average, or if a price-moving swap hit the pool in the last 5 minutes.</p>
+        </article>
+        <article class="card threat">
+          <h3>Bad reference prices</h3>
+          <p class="threat-what">HSK Chain's on-chain oracles were 9 hours to 16 days old when we checked. Thin exchange books mislead too.</p>
+          <p class="threat-how"><strong>Sentinel</strong> needs 2+ exchanges agreeing within 0.5%, skips thin or wide order books, and never trades on stale oracles.</p>
+        </article>
+        <article class="card threat">
+          <h3>Sandwich attacks</h3>
+          <p class="threat-what">A swap with no minimum output gets front-run in a shallow pool.</p>
+          <p class="threat-how"><strong>Sentinel</strong> keeps trades small relative to pool depth and sets a strict minimum output.</p>
+        </article>
+        <article class="card threat">
+          <h3>Fake edge</h3>
+          <p class="threat-what">A 1% gap is nothing if the 0.3% fee and your own price impact eat it.</p>
+          <p class="threat-how"><strong>Sentinel</strong> trades only if the edge survives the fee, its own impact and a 0.2% buffer.</p>
+        </article>
+      </div>
+
+      <h2 class="h2-space">Honest limits</h2>
+      <ul class="limits">
+        <li>Unaudited prototype. Runs in paper mode by default: fills use real HSKSwap quotes, but no funds move on mainnet.</li>
+        <li>Sentinel trades only on HSKSwap. Selling above the exchange price isn't locked-in profit — some gaps, like bridged WBTC's, last for weeks.</li>
+        <li>Thresholds are hand-set heuristics. They reduce manipulation risk; they don't eliminate it.</li>
+        <li>The agent writes its own record. The hash chain proves entries weren't altered afterwards, not that nothing was left out.</li>
+      </ul>
+
+      <h2 class="h2-space">Addresses</h2>
+      <div class="card addr-table" id="addr-table"></div>
+    </section>
+
+    <!-- CONSOLE (local only) -->
+    <section class="view" id="view-console" aria-labelledby="console-title" hidden>
+      <div class="page-head page-head-row">
+        <div>
+          <h1 id="console-title">Console</h1>
+          <p class="lede">Your agent, running on this computer. Only visible on <code>localhost</code>.</p>
+        </div>
+        <div class="row-gap">
+          <span class="badge" id="mode-badge">paper</span>
+          <button class="btn btn-secondary" id="run-now" type="button">Run a cycle now</button>
         </div>
       </div>
-      <div>
-        <div class="section-head"><h2>Ask Sentinel</h2></div>
-        <div class="card chat-card">
-          <div class="chat-log" id="chat-log">
-            <div class="msg bot">Ask me why I did or didn't trade. Try: <em>"Why are you refusing WHSK?"</em> or <em>"Is the WBTC gap real?"</em></div>
+      <div class="console-grid">
+        <div class="stack">
+          <div class="kpis kpis-4" id="pf-kpis"></div>
+          <div class="card">
+            <div class="card-head"><h3>Holdings</h3></div>
+            <div class="table-wrap"><table class="table" id="pf-table"></table></div>
           </div>
-          <form class="chat-form" id="chat-form">
-            <input id="chat-input" autocomplete="off" placeholder="Ask about any market or decision…" maxlength="500" />
-            <button class="btn">Ask</button>
+          <div class="card">
+            <div class="card-head"><h3>Limits</h3><span class="sub">Change them in the chat</span></div>
+            <dl class="limits-grid" id="pf-limits"></dl>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>This agent's recent decisions</h3></div>
+            <div class="feed" id="console-feed"></div>
+          </div>
+        </div>
+        <div class="card chat chat-inline">
+          <div class="card-head"><h3>Talk to your agent</h3><span class="sub">Can change settings</span></div>
+          <div class="chat-log" id="owner-log" aria-live="polite">
+            <div class="msg bot">Ask how it's doing, or tell it what to change. Making it riskier always needs your “confirm”.</div>
+          </div>
+          <div class="chips" id="owner-chips">
+            <button type="button">How am I doing?</button>
+            <button type="button">Why didn't you trade WHSK?</button>
+            <button type="button">Lower my risk</button>
+            <button type="button">Pause trading</button>
+          </div>
+          <form class="chat-form" id="owner-form">
+            <input id="owner-input" autocomplete="off" placeholder="Message your agent…" maxlength="500" aria-label="Message your agent" />
+            <button class="btn btn-primary btn-icon" type="submit" aria-label="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
           </form>
         </div>
       </div>
-    </section>
-
-    <section>
-      <div class="section-head"><h2>How a decision is made</h2></div>
-      <ol class="steps">
-        <li><strong>Watch</strong> — reads each HSKSwap pool's spot price, its own 1/5/15-minute TWAP, depth and recent swaps on HSK mainnet, plus prices from up to 5 exchanges.</li>
-        <li><strong>Find a gap</strong> — pool vs the median exchange price, sized so its own trade moves the pool at most half-way.</li>
-        <li><strong>Integrity checks</strong> — exchanges must agree (thin or wide order books are excluded); spot must be near its TWAP; no price-moving swap in the last 5 minutes; edge must survive the 0.3% fee, own impact and a buffer. On-chain oracles are checked for freshness and ignored when stale.</li>
-        <li><strong>Risk rules</strong> — max order, position caps, cooldown, daily loss limit, stop-loss. Code, not prompts.</li>
-        <li><strong>AI review</strong> — Gemini can only confirm or skip. It cannot resize, change side or override a failed check.</li>
-        <li><strong>Execute</strong> — real HSKSwap QuoterV2 quote, strict minimum-output (anti-sandwich), then SwapRouter02.</li>
-        <li><strong>Record</strong> — the evidence hash is appended to a hash chain in <code>SentinelLog</code> on HSK Chain.</li>
-      </ol>
     </section>
   </main>
 
-  <footer class="wrap foot">
-    Built for the HSK Chain Horizon Hackathon · Seoul. Unaudited prototype — paper trading by default. Not financial advice.
+  <footer class="container footer">
+    <span>Built for the HSK Chain Horizon Hackathon · Seoul</span>
+    <span><a href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">Source on GitHub</a> · Unaudited prototype · Not financial advice</span>
   </footer>
-  <script src="/app.js"></script>
+
+  <!-- Chat drawer -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Ask Sentinel" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2>Ask Sentinel</h2>
+        <p class="sub">Answers from live data. Read-only.</p>
+      </div>
+      <button class="icon-btn" id="close-chat" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="chat-log" id="chat-log" aria-live="polite">
+      <div class="msg bot">Hi — I'm Sentinel. Ask me why I'm trading or refusing any market.</div>
+    </div>
+    <div class="chips" id="chat-chips">
+      <button type="button">Why are you refusing WHSK?</button>
+      <button type="button">Is the WBTC gap real?</button>
+      <button type="button">Why ignore on-chain oracles?</button>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input id="chat-input" autocomplete="off" placeholder="Ask about a market or decision…" maxlength="500" aria-label="Ask Sentinel" />
+      <button class="btn btn-primary btn-icon" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </aside>
+
+  <script src="/app.js?v=3"></script>
 </body>
 </html>

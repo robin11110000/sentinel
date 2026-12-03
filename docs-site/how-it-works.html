@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How Sentinel decides · Sentinel Docs</title>
+  <meta name="description" content="Every cycle , Sentinel runs this pipeline for each market. Each stage can stop the trade. Only the last stages involve the AI or the chain." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html" aria-current="page">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="3-how-sentinel-decides">How Sentinel decides</h1>
+<p>Every cycle (every 60 seconds by default), Sentinel runs this pipeline for each market. Each stage can stop the trade. Only the last stages involve the AI or the chain.</p>
+<pre><code>1 Observe → 2 Find a gap → 3 Integrity checks → 4 Risk limits → 5 AI review → 6 Quote &amp; execute → 7 Record
+</code></pre>
+<p>All thresholds below are the defaults in <code>agent/src/policy.ts</code>. The full set is hashed and committed on-chain (see <a href="#the-risk-policy-and-its-hash">Policy hash</a>).</p>
+<h2 id="1-observe"><a class="anchor" href="#1-observe" aria-label="Link to this section">#</a>1. Observe</h2>
+<p><strong>From HSK Chain mainnet, per pool:</strong></p>
+<ul>
+<li><strong>Spot price</strong>, from the pool&#39;s current state.</li>
+<li><strong>Time-weighted average price (TWAP)</strong> over 1, 5 and 15 minutes, from the pool&#39;s built-in price oracle. All three pools keep 240 observations.</li>
+<li><strong>Depth:</strong> how many dollars of trading move the price 1%, calculated from the pool&#39;s active liquidity.</li>
+<li><strong>Recent swaps:</strong> every <code>Swap</code> event in the last 150 blocks (about 5 minutes at 2-second blocks), with its dollar size.</li>
+</ul>
+<p><strong>From exchanges</strong> (public endpoints, no keys):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Asset</th>
+<th>Sources</th>
+</tr>
+</thead><tbody><tr>
+<td>ETH, BTC</td>
+<td>OKX, Binance, Coinbase, Kraken, Gate</td>
+</tr>
+<tr>
+<td>HSK</td>
+<td>Gate (order book), MEXC (order book), HashKey Global (ticker)</td>
+</tr>
+</tbody></table></div>
+<p>A source is <strong>trusted</strong> only if its order book is healthy: spread at most 1%, and at least $200 of depth near the price (where measured). The <strong>reference price</strong> is the median of trusted sources.</p>
+<p><strong>From on-chain oracles:</strong> APRO HSK/USD, APRO BTC/USD and SUPRA BTC/USD, with their age. They are <strong>reported but never used as a price.</strong> An oracle older than its 1-hour heartbeat is flagged as stale.</p>
+<h2 id="2-find-a-gap-and-size-the-trade"><a class="anchor" href="#2-find-a-gap-and-size-the-trade" aria-label="Link to this section">#</a>2. Find a gap and size the trade</h2>
+<ul>
+<li><strong>Gap</strong> = (pool price − reference price) ÷ reference price.<ul>
+<li>Pool above the exchanges → <strong>sell</strong> into the pool.</li>
+<li>Pool below the exchanges → <strong>buy</strong> from the pool.</li>
+</ul>
+</li>
+<li><strong>Proposed size</strong> = the smallest of:<ul>
+<li><strong>0.5 × the pool&#39;s 1% depth</strong>, so Sentinel&#39;s own trade moves the price by at most about 0.5%;</li>
+<li><strong>the 1% depth × (gross edge ÷ 2)</strong>, which moves the pool at most half-way across the gap, where gross edge = |gap| − 0.3% fee − 0.2% buffer;</li>
+<li><strong>the maximum order</strong> ($50).</li>
+</ul>
+</li>
+<li>If the gross edge isn&#39;t positive, there is no trade candidate.</li>
+<li><strong>Own price impact</strong> ≈ size ÷ (1% depth) × 1%.</li>
+</ul>
+<h2 id="3-integrity-checks-code-no-ai"><a class="anchor" href="#3-integrity-checks-code-no-ai" aria-label="Link to this section">#</a>3. Integrity checks (code, no AI)</h2>
+<p>A trade must pass <strong>all five blocking checks</strong>. Each failure has a flag recorded on-chain.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Check (website name)</th>
+<th>Flag</th>
+<th>Refuses when</th>
+<th>Why</th>
+</tr>
+</thead><tbody><tr>
+<td>Exchange prices agree</td>
+<td><code>REF_UNRELIABLE</code></td>
+<td>fewer than <strong>2</strong> trusted sources, or trusted sources differ by more than <strong>0.5%</strong></td>
+<td>Without an agreed fair price, a &quot;gap&quot; may not exist.</td>
+</tr>
+<tr>
+<td>Price is stable</td>
+<td><code>TWAP_DEVIATION</code></td>
+<td>spot is more than <strong>1%</strong> away from its 5-minute TWAP</td>
+<td>A real opportunity is still there after the price settles; bait isn&#39;t.</td>
+</tr>
+<tr>
+<td>No bait swaps</td>
+<td><code>LARGE_SWAP</code></td>
+<td>any swap in the last <strong>150 blocks</strong> was at least <strong>1×</strong> the pool&#39;s 1% depth</td>
+<td>Someone just moved the price; wait for it to settle.</td>
+</tr>
+<tr>
+<td>Worth it after fees</td>
+<td><code>NO_EDGE</code></td>
+<td>net edge is below <strong>0.15%</strong></td>
+<td>Prevents trading gaps that fees and impact eat.</td>
+</tr>
+<tr>
+<td>Pool deep enough</td>
+<td><code>DEPTH</code></td>
+<td>the safe size is below the <strong>$5</strong> minimum order</td>
+<td>The pool is too thin to trade safely.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Net edge</strong> = |gap| − 0.3% pool fee − ½ × own price impact − 0.2% safety buffer.</p>
+<p><strong>Oracle freshness</strong> (<code>ORACLE_STALE</code>) is a non-blocking check. It&#39;s shown and recorded, but never stops a trade, because Sentinel doesn&#39;t use oracle prices.</p>
+<p><strong>Verdicts.</strong> All blocking checks pass and there&#39;s a trade candidate → <strong>APPROVED</strong>. No candidate worth considering → <strong>HOLD</strong>. Otherwise → <strong>REFUSED</strong> with the failed flags.</p>
+<h2 id="4-risk-limits-code-no-ai"><a class="anchor" href="#4-risk-limits-code-no-ai" aria-label="Link to this section">#</a>4. Risk limits (code, no AI)</h2>
+<p>Applied after the integrity checks. Any failure records the flag <code>RISK_LIMIT</code>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Rule</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead><tbody><tr>
+<td>Paused</td>
+<td>off</td>
+<td>No new trades while the owner has paused the agent.</td>
+</tr>
+<tr>
+<td>Allowed markets</td>
+<td>all three</td>
+<td>Markets outside the list are never traded.</td>
+</tr>
+<tr>
+<td>Max per trade</td>
+<td>$50</td>
+<td>Caps the order size.</td>
+</tr>
+<tr>
+<td>Position cap</td>
+<td>$100 per market</td>
+<td>A buy is reduced so the position stays within the cap.</td>
+</tr>
+<tr>
+<td>Inventory / cash</td>
+<td>—</td>
+<td>A sell can&#39;t exceed holdings; a buy can&#39;t exceed USDT.</td>
+</tr>
+<tr>
+<td>Minimum order</td>
+<td>$5</td>
+<td>If the limits shrink the order below this, it&#39;s refused.</td>
+</tr>
+<tr>
+<td>Cooldown</td>
+<td>5 minutes per market</td>
+<td>No new trade in a market within 5 minutes of the last.</td>
+</tr>
+<tr>
+<td>Daily loss limit</td>
+<td>$10</td>
+<td>No new trades for the rest of the UTC day once reached.</td>
+</tr>
+<tr>
+<td>Stop-loss</td>
+<td>3%</td>
+<td>If units Sentinel bought fall 3% below their average cost (measured at the exchange reference price), they&#39;re sold (action <code>STOP</code>). It&#39;s checked every cycle before any new trade, and it doesn&#39;t wait for the integrity checks, the risk limits or the AI. It needs a trusted reference price; see <a href="security.html#limitations-by-design">limitations</a>.</td>
+</tr>
+</tbody></table></div>
+<h2 id="5-ai-review"><a class="anchor" href="#5-ai-review" aria-label="Link to this section">#</a>5. AI review</h2>
+<p>Only a trade that passed every check and limit reaches the AI (Google Gemini).</p>
+<ul>
+<li>The AI sees the evidence: prices, sources, checks, size and expected edge.</li>
+<li>It must answer <code>CONFIRM</code> or <code>SKIP</code> with a one-line reason. <strong>It cannot change the size, the direction or any check result.</strong></li>
+<li>It&#39;s told that a gap is the strategy, not a red flag, and to skip only for concrete inconsistencies in the evidence.</li>
+<li>If the AI is unavailable or times out (15 seconds), Sentinel <strong>skips</strong>. Failing safe means not trading.</li>
+<li>A skip records the flag <code>AI_SKIP</code>.</li>
+</ul>
+<p>The free tier is used with an automatic fallback across several Gemini models.</p>
+<h2 id="6-quote-and-execute"><a class="anchor" href="#6-quote-and-execute" aria-label="Link to this section">#</a>6. Quote and execute</h2>
+<ol>
+<li>Get a <strong>real quote</strong> from HSKSwap&#39;s QuoterV2 (<code>quoteExactInputSingle</code>, 0.3% fee tier).</li>
+<li>Set the <strong>minimum output</strong> to the quote minus <strong>0.5%</strong>. If someone moves the price against the swap before it executes (a sandwich), the swap <strong>reverts</strong> instead of filling at a bad price.</li>
+<li>In <code>fork</code> mode, approve the token and call SwapRouter02 <code>exactInputSingle</code> with that minimum output. In <code>paper</code> mode, record the fill at the quoted price without sending anything.</li>
+</ol>
+<h2 id="7-record"><a class="anchor" href="#7-record" aria-label="Link to this section">#</a>7. Record</h2>
+<ol>
+<li>Build the <strong>evidence record</strong> for the decision: verdict, all checks, risk result, AI review, fill, and policy hash.</li>
+<li>Compute its <strong>fingerprint</strong>: keccak256 of the record&#39;s JSON.</li>
+<li>Call <code>SentinelLog.log(...)</code> on HSK Chain, which extends the hash chain. See <a href="onchain-record.html">The on-chain record</a>.</li>
+<li>Append the full record to the local decision file.</li>
+</ol>
+<p><strong>What gets recorded on-chain</strong></p>
+<ul>
+<li><strong>Trades and stop-losses:</strong> always attempted.</li>
+<li><strong>Refusals:</strong> when the reason flags for that market change, or every 30 minutes if they don&#39;t.</li>
+<li><strong>Holds:</strong> never.</li>
+</ul>
+<h2 id="the-risk-policy-and-its-hash"><a class="anchor" href="#the-risk-policy-and-its-hash" aria-label="Link to this section">#</a>The risk policy and its hash</h2>
+<p>Every threshold above lives in one policy object. Sentinel hashes it (keccak256 of the policy as JSON with sorted keys) and commits the hash with <code>SentinelLog.setPolicy</code> at start-up and after every owner change. The hash is also bound into every log entry, so each decision is tied to the exact rules in force when it was made.</p>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="services.html"><span>Previous</span>Services</a>
+        <a class="pager-link next" href="user-guide.html"><span>Next</span>Using Sentinel</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#1-observe">1. Observe</a></li><li><a href="#2-find-a-gap-and-size-the-trade">2. Find a gap and size the trade</a></li><li><a href="#3-integrity-checks-code-no-ai">3. Integrity checks (code, no AI)</a></li><li><a href="#4-risk-limits-code-no-ai">4. Risk limits (code, no AI)</a></li><li><a href="#5-ai-review">5. AI review</a></li><li><a href="#6-quote-and-execute">6. Quote and execute</a></li><li><a href="#7-record">7. Record</a></li><li><a href="#the-risk-policy-and-its-hash">The risk policy and its hash</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

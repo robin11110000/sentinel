@@ -1,203 +1,459 @@
-// Sentinel dashboard — vanilla JS, no build step.
-const $ = (s) => document.querySelector(s);
-const FLAG_NAMES = ['TWAP_DEVIATION', 'LARGE_SWAP', 'DEPTH', 'NO_EDGE', 'REF_UNRELIABLE', 'ORACLE_STALE', 'RISK_LIMIT', 'AI_SKIP'];
-const TESTNET_TX = 'https://testnet-explorer.hsk.xyz/tx/';
-const MAINNET_ADDR = 'https://hashkey.blockscout.com/address/';
+// Sentinel web app — vanilla JS, no build step.
+'use strict';
 
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const TESTNET = 'https://testnet-explorer.hsk.xyz';
+const MAINNET = 'https://hashkey.blockscout.com';
+const FLAG_NAMES = ['TWAP_DEVIATION', 'LARGE_SWAP', 'DEPTH', 'NO_EDGE', 'REF_UNRELIABLE', 'ORACLE_STALE', 'RISK_LIMIT', 'AI_SKIP'];
+const FLAG_TEXT = {
+  TWAP_DEVIATION: 'price jumped',
+  LARGE_SWAP: 'large swap just hit the pool',
+  DEPTH: 'pool too thin',
+  NO_EDGE: 'gap too small after fees',
+  REF_UNRELIABLE: 'exchange prices unreliable',
+  ORACLE_STALE: 'stale oracle',
+  RISK_LIMIT: 'own risk limit reached',
+  AI_SKIP: 'AI reviewer skipped',
+};
+const CHECKS = [
+  ['REF_UNRELIABLE', 'Exchange prices agree'],
+  ['TWAP_DEVIATION', 'Price is stable'],
+  ['LARGE_SWAP', 'No bait swaps'],
+  ['NO_EDGE', 'Worth it after fees'],
+  ['DEPTH', 'Pool deep enough'],
+];
+const REFUSE_HEADLINE = {
+  REF_UNRELIABLE: "Refusing — exchange prices can't be trusted",
+  TWAP_DEVIATION: 'Refusing — the price just jumped',
+  LARGE_SWAP: 'Refusing — a large swap just hit the pool',
+  NO_EDGE: "Refusing — the gap doesn't survive fees",
+  DEPTH: 'Refusing — pool too thin for a safe trade',
+};
+const TOKEN_GLYPH = { HSK: 'H', ETH: 'Ξ', BTC: '₿', USDT: '₮' };
+const ADDRESSES = [
+  ['SentinelLog (HSK testnet)', '0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09', TESTNET],
+  ['HSKSwap SwapRouter02', '0x2c16f75b95Cf1390c328aB70e2CEE7f4b80bD8F3', MAINNET],
+  ['HSKSwap QuoterV2', '0x1095A23A4812185344D9abd5143191D8a3A7E36f', MAINNET],
+  ['WHSK/USDT pool', '0x4ff515761864e7838B0AdB8b5b2B8B7A068905dC', MAINNET],
+  ['WETH/USDT pool', '0xb92b79ed6b370D5cFee2E14B1D0983C258304C16', MAINNET],
+  ['WBTC/USDT pool', '0xd9EA2cE468957Ba49cCC38C4758Ed6ecD561449A', MAINNET],
+];
+const ICONS = {
+  check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V6z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
+  warn: '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+};
+
+// ---------- helpers ----------
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
     if (k === 'class') n.className = v;
     else if (k === 'text') n.textContent = v;
-    else n.setAttribute(k, v);
+    else if (k === 'html') n.innerHTML = v; // only ever used with the constant ICONS above
+    else if (k === 'style') n.style.cssText = v;
+    else n.setAttribute(k, v === true ? '' : v);
   }
-  for (const k of kids.flat()) if (k != null) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return n;
 }
-const fmt = (x, sig = 6) => (x == null || !isFinite(x) ? '—' : Number(x).toPrecision(sig));
-const usd = (x) => (x == null ? '—' : '$' + Number(x).toLocaleString('en-US', { maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0 }));
-const pct = (x) => (x == null ? '—' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%');
-const ago = (ts) => {
-  if (!ts) return '—';
-  const s = Math.round(Date.now() / 1000 - ts);
-  return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : new Date(ts * 1000).toLocaleDateString();
-};
+const icon = (name, cls = '') => el('span', { class: cls, html: ICONS[name], 'aria-hidden': 'true' });
+function price(x) {
+  if (x == null || !isFinite(x)) return '—';
+  if (x >= 10000) return x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (x >= 1) return x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return Number(x.toPrecision(4)).toString();
+}
+const usd = (x, d) => (x == null || !isFinite(x) ? '—' : (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: d ?? (Math.abs(x) < 1000 ? 2 : 0), maximumFractionDigits: d ?? (Math.abs(x) < 1000 ? 2 : 0) }));
+const pct = (x, d = 2) => (x == null || !isFinite(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d) + '%');
+const amount = (x) => (x == null ? '—' : x === 0 ? '0' : Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : Number(x.toPrecision(4)).toString());
+const short = (h, a = 6, b = 4) => (h ? `${h.slice(0, a)}…${h.slice(-b)}` : '—');
+function ago(sec) {
+  if (sec == null) return '—';
+  const s = Math.max(0, Math.round(Date.now() / 1000 - sec));
+  if (s < 45) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(sec * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function age(sec) {
+  if (sec == null) return 'unknown age';
+  if (sec < 3600) return `${Math.round(sec / 60)} min`;
+  if (sec < 48 * 3600) return `${(sec / 3600).toFixed(sec < 36000 ? 1 : 0)} h`;
+  return `${Math.round(sec / 86400)} days`;
+}
 const flagsOf = (f) => FLAG_NAMES.filter((_, i) => f & (1 << i));
-const CHECK_LABELS = {
-  REF_UNRELIABLE: 'Price sources agree',
-  TWAP_DEVIATION: 'Price stable vs its TWAP',
-  LARGE_SWAP: 'No bait swaps',
-  ORACLE_STALE: 'On-chain oracles',
-  NO_EDGE: 'Edge after fees & impact',
-  DEPTH: 'Pool depth',
-};
-
 async function getJson(url, opts) {
   const r = await fetch(url, opts);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
   return j;
 }
 
-// ---------- Live verdicts ----------
-function renderMarket(m) {
-  const v = m.verdict;
-  const kind = v.approved ? 'approved' : v.summary.startsWith('HOLD') ? 'hold' : 'refused';
-  const label = v.approved ? 'WOULD TRADE' : kind === 'hold' ? 'HOLD' : 'REFUSED';
-  const gap = m.ref.price ? ((m.spot - m.ref.price) / m.ref.price) * 100 : null;
-  const twapDev = m.twap['300'] ? ((m.spot - m.twap['300']) / m.twap['300']) * 100 : null;
-  return el('article', { class: 'card' },
-    el('div', { class: 'm-head' },
-      el('a', { class: 'm-name', href: MAINNET_ADDR + m.pool, target: '_blank', rel: 'noopener', text: m.market }),
-      el('span', { class: `pill ${kind}`, text: label })),
-    el('p', { class: 'summary', text: v.summary }),
-    el('div', { class: 'stats' },
-      stat('Pool price', fmt(m.spot)),
-      stat('Exchanges (median)', m.ref.price ? fmt(m.ref.price) : 'unreliable'),
-      stat('Pool vs exchanges', pct(gap), gap != null && Math.abs(gap) > 0.5 ? 'gap-pos' : ''),
-      stat('Spot vs 5-min TWAP', pct(twapDev)),
-      stat('Moves 1% with', usd(m.depth1pctUsd)),
-      stat('Swaps last 5 min', String(m.recentSwaps))),
-    el('ul', { class: 'checks' }, v.checks.map((c) => {
-      const cls = c.passed ? 'pass' : c.blocking ? 'fail' : 'warn';
-      return el('li', { class: cls }, el('span', { class: 'ic', text: c.passed ? '✓' : c.blocking ? '✗' : '!' }), el('div', {}, el('span', { class: 'name', text: CHECK_LABELS[c.name] || c.name }), c.reason));
-    })),
-    el('details', { class: 'sources' }, el('summary', { text: `Price sources (${m.ref.usableCount} trusted)` }),
-      m.ref.sources.map((s) => el('div', {}, el('span', { class: s.usable ? '' : 'x', text: (s.usable ? '✓ ' : '✗ ') + s.source }), el('span', { text: s.usable ? fmt(s.price) : s.note || 'excluded' })))));
+// ---------- state ----------
+const S = { snap: null, snapAt: 0, hist: null, owner: null, isOwner: false, filter: 'all', market: '' };
+
+// ---------- router ----------
+const VIEWS = ['live', 'record', 'how', 'console'];
+function route() {
+  let v = location.hash.replace('#', '') || 'live';
+  if (!VIEWS.includes(v) || (v === 'console' && !S.isOwner)) v = 'live';
+  for (const name of VIEWS) $(`#view-${name}`).hidden = name !== v;
+  $$('.tabs a').forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  window.scrollTo({ top: 0 });
 }
-function stat(label, value, cls = '') {
-  return el('div', { class: 'stat' }, el('span', { text: label }), el('b', { class: cls, text: value }));
+window.addEventListener('hashchange', route);
+
+// ---------- live markets ----------
+function marketStatus(m) {
+  const v = m.verdict;
+  if (v.approved) return { kind: 'ok', label: 'Passes all checks' };
+  if (/^HOLD/.test(v.summary)) return { kind: 'idle', label: 'No opportunity' };
+  return { kind: 'bad', label: 'Refusing' };
+}
+function marketHeadline(m) {
+  const v = m.verdict;
+  const c = v.candidate;
+  const asset = m.market.split('/')[0];
+  if (v.approved && c) {
+    return {
+      head: `Would ${c.side === 'SELL' ? 'sell' : 'buy'} ${usd(c.sizeUsd, 0)} of ${asset}`,
+      detail: `HSKSwap is ${pct(Math.abs(c.gapPct)).replace('+', '')} ${c.gapPct > 0 ? 'above' : 'below'} the exchanges — ${pct(c.expectedNetEdgePct)} left after the fee and its own price impact.`,
+    };
+  }
+  const failed = v.checks.find((k) => k.blocking && !k.passed);
+  if (failed && REFUSE_HEADLINE[failed.name]) return { head: REFUSE_HEADLINE[failed.name], detail: failed.reason };
+  return { head: 'Nothing worth trading', detail: v.summary };
 }
 
+function meter(m, policy, kind) {
+  const srcs = m.ref.sources.filter((s) => s.price);
+  const sorted = srcs.map((s) => s.price).sort((a, b) => a - b);
+  const center = m.ref.price ?? sorted[Math.floor(sorted.length / 2)] ?? m.spot;
+  const dev = (x) => ((x - center) / center) * 100;
+  const zone = (policy?.poolFeePct ?? 0.3) + (policy?.safetyBufferPct ?? 0.2) + (policy?.minNetEdgePct ?? 0.15);
+  const R = Math.max(1, Math.abs(dev(m.spot)) * 1.25, ...srcs.map((s) => Math.abs(dev(s.price)) * 1.25), zone * 1.6);
+  const pos = (d) => Math.min(97, Math.max(3, 50 + (d / R) * 50));
+  const gap = dev(m.spot);
+  const track = el('div', { class: 'meter-track', role: 'img', 'aria-label': `HSKSwap price ${pct(gap)} versus the exchange price` },
+    el('div', { class: 'meter-zone', style: `left:${pos(-zone)}%;width:${pos(zone) - pos(-zone)}%`, title: `Within ±${zone.toFixed(2)}%: not worth trading after fees` }),
+    el('div', { class: 'meter-center', style: 'left:50%' }),
+    srcs.map((s) => el('div', { class: `meter-src${s.usable ? '' : ' x'}`, style: `left:${pos(dev(s.price))}%`, title: `${s.source}: ${price(s.price)}${s.usable ? '' : ' — not trusted (' + (s.note || 'excluded') + ')'}` })),
+    el('div', { class: `meter-pool ${kind}`, style: `left:${pos(gap)}%`, title: `HSKSwap: ${price(m.spot)} (${pct(gap)})` }));
+  return el('div', { class: 'meter' },
+    track,
+    el('div', { class: 'meter-legend' },
+      el('div', {}, m.ref.price ? 'Exchanges ' : 'Exchanges (untrusted) ', el('b', { text: price(center) })),
+      el('div', { class: 'l-pool' }, 'HSKSwap ', el('b', { text: `${price(m.spot)} · ${pct(gap)}` }))),
+    el('div', { class: 'meter-key' },
+      el('span', {}, el('i', { class: 'k-pool' }), 'HSKSwap'),
+      el('span', {}, el('i', { class: 'k-dot' }), `Exchange (${m.ref.usableCount} trusted)`),
+      m.ref.sources.some((s) => !s.usable) ? el('span', {}, el('i', { class: 'k-x' }), 'Not trusted') : null,
+      el('span', {}, el('i', { class: 'k-zone' }), 'Too small after fees')));
+}
+
+function marketCard(m, policy) {
+  const st = marketStatus(m);
+  const h = marketHeadline(m);
+  const [base] = m.market.split('/');
+  const byName = Object.fromEntries(m.verdict.checks.map((c) => [c.name, c]));
+  return el('article', { class: 'card market' },
+    el('div', { class: 'm-top' },
+      el('div', { class: 'pair' },
+        el('div', { class: 'tokens', 'aria-hidden': 'true' },
+          el('span', { class: `tok tok-${m.asset}`, text: TOKEN_GLYPH[m.asset] }),
+          el('span', { class: 'tok tok-USDT', text: TOKEN_GLYPH.USDT })),
+        el('div', {}, el('div', { class: 'pair-name', text: `${base} / USDT` }), el('div', { class: 'pair-sub', text: 'HSKSwap 0.3%' }))),
+      el('span', { class: `status ${st.kind}`, text: st.label })),
+    el('div', {}, el('p', { class: 'm-headline', text: h.head }), el('p', { class: 'm-detail', text: h.detail })),
+    meter(m, policy, st.kind),
+    el('div', { class: 'checks' },
+      CHECKS.map(([name, label]) => {
+        const c = byName[name];
+        if (!c) return null;
+        return el('details', { class: `check ${c.passed ? 'pass' : 'fail'}` },
+          el('summary', {}, icon(c.passed ? 'check' : 'x', 'ic'), el('span', { text: label }), el('span', { html: ICONS.chev, 'aria-hidden': 'true' })),
+          el('p', { text: c.reason }));
+      })),
+    el('div', { class: 'm-foot' },
+      el('span', { text: `${usd(m.depth1pctUsd, 0)} of trading moves this pool 1%` }),
+      el('a', { href: `${MAINNET}/address/${m.pool}`, target: '_blank', rel: 'noopener' }, 'Pool ↗')));
+}
+
+function renderSnapshot() {
+  const s = S.snap;
+  $('#markets').replaceChildren(...s.markets.map((m) => marketCard(m, s.policy)));
+  $('#snap-sub').textContent = `The market checks, run live on HSK mainnet for a trade of up to $${s.policy.maxOrderUsd}. The agent also applies its own position and loss limits.`;
+  const stale = s.oracles.filter((o) => !o.fresh);
+  const n = $('#oracle-notice');
+  n.hidden = !stale.length;
+  if (stale.length) {
+    n.replaceChildren(icon('warn'),
+      el('div', {}, el('strong', { text: "HSK Chain's on-chain price feeds are stale. " }),
+        `${stale.map((o) => `${o.name} is ${age(o.ageSec)} old`).join(', ')} — they're meant to update hourly. Sentinel reports them but never trades on them; it uses exchange prices instead.`));
+  }
+}
+function tickLive() {
+  const pill = $('#live-pill');
+  if (!S.snap) return;
+  const secs = Math.round((Date.now() - S.snapAt) / 1000);
+  $('#live-text').textContent = `HSK mainnet · block ${Number(S.snap.block).toLocaleString()} · ${secs < 5 ? 'now' : secs + 's ago'}`;
+  pill.className = 'live-pill ok';
+}
 async function loadSnapshot() {
   try {
-    const s = await getJson('/api/snapshot');
-    $('#markets').replaceChildren(...s.markets.map(renderMarket));
-    $('#oracles').replaceChildren(
-      el('strong', { text: 'On-chain oracles:' }),
-      ...s.oracles.map((o) => el('span', { class: o.fresh ? 'fresh' : 'stale', text: `${o.fresh ? '✓' : '⚠'} ${o.name} ${o.ageSec != null ? (o.ageSec / 3600).toFixed(1) + 'h old' : 'unreadable'}` })),
-      el('span', { class: 'muted', text: 'Stale oracles are reported, never trusted — exchanges are the reference.' }));
-    $('#block').textContent = `HSK mainnet · block ${Number(s.block).toLocaleString()}`;
-    $('#live-dot').className = 'dot ok';
-    $('#updated').textContent = `updated ${new Date(s.at).toLocaleTimeString()} · policy ${s.policyHash.slice(0, 10)}…`;
+    S.snap = await getJson('/api/snapshot');
+    S.snapAt = Date.now();
+    renderSnapshot();
+    tickLive();
   } catch (e) {
-    $('#live-dot').className = 'dot err';
-    $('#updated').textContent = 'live data unavailable: ' + e.message;
+    $('#live-pill').className = 'live-pill err';
+    $('#live-text').textContent = 'Live data unavailable';
+    if (!S.snap) $('#markets').replaceChildren(el('div', { class: 'card empty' }, `Couldn't load live markets: ${e.message}`));
   }
 }
 
-// ---------- On-chain log ----------
+// ---------- decision record ----------
+function feedItem(d) {
+  const base = d.market.split('/')[0];
+  const trade = d.action === 'BUY' || d.action === 'SELL' || d.action === 'STOP';
+  const gap = d.refPrice ? ((d.price - d.refPrice) / d.refPrice) * 100 : null;
+  const flags = flagsOf(d.flags).map((f) => FLAG_TEXT[f] || f);
+  const title = trade
+    ? [`${d.action === 'BUY' ? 'Bought' : d.action === 'STOP' ? 'Stop-loss sold' : 'Sold'} ${amount(Math.abs(d.baseDelta))} ${base}`, el('span', { class: 'mkt', text: ` · ${d.market}` })]
+    : [`Refused ${base}`, el('span', { class: 'mkt', text: ` · ${d.market}` })];
+  return el('div', { class: 'feed-item' },
+    el('div', { class: `feed-ic ${trade ? 'trade' : 'refuse'}`, html: trade ? (d.action === 'BUY' ? ICONS.down : ICONS.up) : ICONS.x, 'aria-hidden': 'true' }),
+    el('div', { style: 'min-width:0' },
+      el('div', { class: 'feed-title' }, title),
+      el('div', { class: 'feed-meta' },
+        trade
+          ? el('span', { text: `at ${price(d.price)} · exchanges ${price(d.refPrice)} (${pct(gap)})` })
+          : flags.length ? flags.map((f) => el('span', { class: 'tag', text: f })) : el('span', { text: 'no reason recorded' }))),
+    el('div', { class: 'feed-right' },
+      el('div', { text: ago(d.ts) }),
+      el('a', { href: `${TESTNET}/tx/${d.tx}`, target: '_blank', rel: 'noopener', title: 'View transaction' }, `${short(d.tx)} ↗`)));
+}
+function renderHistory() {
+  const h = S.hist;
+  const ds = h.decisions;
+  const refused = ds.filter((d) => d.action === 'REFUSE').length;
+  const traded = ds.filter((d) => d.action !== 'REFUSE' && d.action !== 'HOLD').length;
+  const partial = ds.length < Number(h.count);
+  $('#kpis').replaceChildren(
+    el('div', { class: 'kpi' }, el('span', { class: 'kpi-label', text: 'Decisions' }), el('span', { class: 'kpi-value', text: Number(h.count).toLocaleString() }),
+      el('a', { class: 'kpi-hint', href: h.explorer, target: '_blank', rel: 'noopener' }, 'on-chain · verify ↗')),
+    el('div', { class: 'kpi' }, el('span', { class: 'kpi-label', text: 'Refused' }), el('span', { class: 'kpi-value', text: refused }), el('a', { class: 'kpi-hint', href: '#record' }, partial ? `of last ${ds.length} · reasons →` : 'see reasons →')),
+    el('div', { class: 'kpi' }, el('span', { class: 'kpi-label', text: 'Traded' }), el('span', { class: 'kpi-value', text: traded }), el('span', { class: 'kpi-hint', text: partial ? `of last ${ds.length}` : 'all checks passed' })));
+
+  $('#feed-preview').replaceChildren(...(ds.length ? ds.slice(0, 5).map(feedItem) : [el('div', { class: 'empty', text: 'No decisions recorded yet.' })]));
+
+  $('#chain-meta').replaceChildren(
+    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Entries' }), el('span', { class: 'kpi-value', text: Number(h.count).toLocaleString() })),
+    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Chain head (latest hash)' }), el('span', { class: 'mono', title: h.head, text: short(h.head, 10, 8) })),
+    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Active risk policy (hash)' }), el('span', { class: 'mono', title: h.policyHash, text: short(h.policyHash, 10, 8) })),
+    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Contract' }), el('a', { class: 'mono', href: h.explorer, target: '_blank', rel: 'noopener', text: `${short(h.contract, 8, 6)} ↗` })));
+  renderFullFeed();
+}
+function renderFullFeed() {
+  if (!S.hist) return;
+  const list = S.hist.decisions.filter((d) => {
+    const trade = d.action !== 'REFUSE' && d.action !== 'HOLD';
+    if (S.filter === 'trade' && !trade) return false;
+    if (S.filter === 'refuse' && trade) return false;
+    return !S.market || d.market === S.market;
+  });
+  $('#feed-full').replaceChildren(...(list.length ? list.map(feedItem) : [el('div', { class: 'empty', text: 'Nothing matches this filter.' })]));
+}
 async function loadHistory() {
   try {
-    const h = await getJson('/api/history');
-    $('#contract-link').href = h.explorer;
-    $('#contract-link').textContent = `SentinelLog ${h.contract.slice(0, 8)}… ↗`;
-    $('#chain-meta').textContent = `${h.count} decisions recorded on HSK testnet · chain head ${h.head} · active policy ${h.policyHash.slice(0, 18)}…`;
-    $('#log-body').replaceChildren(...h.decisions.map((d) => {
-      const fl = flagsOf(d.flags);
-      const trade = d.action === 'BUY' || d.action === 'SELL' || d.action === 'STOP';
-      const why = trade
-        ? `${d.action === 'BUY' ? 'bought' : 'sold'} ${Math.abs(d.baseDelta).toPrecision(4)} ${d.market.split('/')[0]}`
-        : null;
-      return el('tr', {},
-        el('td', { class: 'mono', text: String(d.id) }),
-        el('td', { text: ago(d.ts) }),
-        el('td', { text: d.market }),
-        el('td', {}, el('span', { class: `act ${d.action}`, text: d.action })),
-        el('td', {}, why ? why : el('div', { class: 'flags' }, fl.length ? fl.map((f) => el('span', { class: 'flag', text: f })) : '—')),
-        el('td', { class: 'mono', text: `${fmt(d.price, 5)} / ${fmt(d.refPrice, 5)}` }),
-        el('td', {}, el('a', { href: TESTNET_TX + d.tx, target: '_blank', rel: 'noopener', text: d.tx.slice(0, 8) + '…' })));
-    }));
+    S.hist = await getJson('/api/history');
+    renderHistory();
   } catch (e) {
-    $('#chain-meta').textContent = 'Could not load on-chain log: ' + e.message;
+    if (!S.hist) for (const id of ['#feed-preview', '#feed-full']) $(id).replaceChildren(el('div', { class: 'empty', text: `Couldn't load the on-chain record: ${e.message}` }));
   }
 }
+$$('.segmented button').forEach((b) =>
+  b.addEventListener('click', () => {
+    S.filter = b.dataset.filter;
+    $$('.segmented button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    renderFullFeed();
+  }));
+$('#market-filter').addEventListener('change', (e) => {
+  S.market = e.target.value;
+  renderFullFeed();
+});
 
-// ---------- Chat ----------
-function wireChat(formSel, inputSel, logSel, endpoint, onReply) {
-  const form = $(formSel);
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const input = $(inputSel);
-    const message = input.value.trim();
+// ---------- addresses ----------
+$('#addr-table').replaceChildren(...ADDRESSES.map(([label, a, ex]) =>
+  el('div', { class: 'addr-row' }, el('span', { text: label }), el('a', { href: `${ex}/address/${a}`, target: '_blank', rel: 'noopener', text: a }))));
+
+// ---------- chat ----------
+// Render a reply safely (no innerHTML): paragraphs, "- " bullets and **bold**.
+function richText(text) {
+  const frag = document.createDocumentFragment();
+  const inline = (line) => line.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part) =>
+    /^\*\*[^*]+\*\*$/.test(part) ? el('strong', { text: part.slice(2, -2) }) : document.createTextNode(part.replace(/(^|\s)\*(\S[^*]*\S|\S)\*(?=\s|$|[.,;:])/g, '$1$2')));
+  let list = null;
+  for (const raw of String(text).trim().split(/\n+/)) {
+    const line = raw.trim().replace(/^#+\s*/, '');
+    if (!line) continue;
+    const m = line.match(/^[-*•]\s+(.*)$/);
+    if (m) {
+      if (!list) frag.append((list = el('ul')));
+      list.append(el('li', {}, inline(m[1])));
+    } else {
+      list = null;
+      frag.append(el('p', {}, inline(line)));
+    }
+  }
+  return frag;
+}
+function wireChat({ form, input, log, chips, endpoint, onReply }) {
+  const send = async (message) => {
+    message = message.trim();
     if (!message) return;
-    const log = $(logSel);
     log.append(el('div', { class: 'msg me', text: message }));
-    input.value = '';
     const btn = form.querySelector('button');
     btn.disabled = true;
-    const thinking = el('div', { class: 'msg bot', text: 'Thinking…' });
-    log.append(thinking);
+    input.value = '';
+    const pending = el('div', { class: 'msg bot typing', text: 'Thinking' });
+    log.append(pending);
     log.scrollTop = log.scrollHeight;
     try {
       const r = await getJson(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }) });
-      thinking.textContent = r.reply || '(no reply)';
+      pending.className = 'msg bot rich';
+      pending.replaceChildren(richText(r.reply || '(no reply)'));
       onReply?.(r);
     } catch (e) {
-      thinking.className = 'msg err';
-      thinking.textContent = e.message;
+      pending.className = 'msg bot err';
+      pending.textContent = /429|Slow down/.test(e.message) ? 'Too many questions — please wait a minute.' : `Sorry, I couldn't answer that right now (${e.message}).`;
     } finally {
       btn.disabled = false;
       log.scrollTop = log.scrollHeight;
+      input.focus();
     }
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    send(input.value);
+  });
+  chips?.addEventListener('click', (e) => {
+    if (e.target.tagName === 'BUTTON') send(e.target.textContent);
   });
 }
+const drawer = $('#drawer');
+function setDrawer(open) {
+  drawer.classList.toggle('open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  $('#scrim').hidden = !open;
+  if (open) setTimeout(() => $('#chat-input').focus(), 200);
+  else $('#open-chat').focus();
+}
+$('#open-chat').addEventListener('click', () => setDrawer(true));
+$('#close-chat').addEventListener('click', () => setDrawer(false));
+$('#scrim').addEventListener('click', () => setDrawer(false));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false);
+});
+wireChat({ form: $('#chat-form'), input: $('#chat-input'), log: $('#chat-log'), chips: $('#chat-chips'), endpoint: '/api/chat' });
 
-// ---------- Owner console (only when running locally with the agent) ----------
-function renderPortfolio(st) {
+// ---------- owner console (local only) ----------
+function consoleReason(d) {
+  if (d.fill) return d.ai?.reason ? `AI confirmed: ${d.ai.reason}` : d.verdict?.summary;
+  if (d.risk && !d.risk.ok) return d.risk.reasons[0];
+  if (d.ai && d.ai.decision === 'SKIP') return `AI skipped: ${d.ai.reason}`;
+  const failed = d.verdict?.checks?.find((c) => c.blocking && !c.passed);
+  return failed ? failed.reason : d.verdict?.summary || d.headline;
+}
+function consoleItem(d) {
+  const base = d.market.split('/')[0];
+  const trade = !!d.fill;
+  const title = trade
+    ? `${d.fill.side === 'SELL' ? 'Sold' : 'Bought'} ${amount(Math.abs(d.fill.baseUnits))} ${base} for ${usd(d.fill.usdtAmount)}`
+    : d.action === 'HOLD' ? `Held ${base}` : `Refused ${base}`;
+  return el('div', { class: 'feed-item' },
+    el('div', { class: `feed-ic ${trade ? 'trade' : d.action === 'HOLD' ? 'hold' : 'refuse'}`, html: trade ? (d.fill.side === 'SELL' ? ICONS.up : ICONS.down) : d.action === 'HOLD' ? ICONS.pause : ICONS.x, 'aria-hidden': 'true' }),
+    el('div', { style: 'min-width:0' }, el('div', { class: 'feed-title', text: title }), el('div', { class: 'feed-meta' }, el('span', { text: consoleReason(d) || '' }))),
+    el('div', { class: 'feed-right' },
+      el('div', { text: ago(d.ts / 1000) }),
+      d.onchainTx ? el('a', { href: `${TESTNET}/tx/${d.onchainTx}`, target: '_blank', rel: 'noopener' }, 'on-chain ↗') : el('span', { text: 'not recorded' })));
+}
+function renderOwner() {
+  const st = S.owner;
   const p = st.portfolio;
   const pol = st.policy;
-  $('#portfolio').replaceChildren(
-    el('h3', {}, 'Portfolio ', el('span', { class: 'muted', text: `(${st.mode} mode${p.paused ? ' · PAUSED' : ''})` })),
-    el('div', { class: 'pf-top' },
-      stat('Value', usd(p.valueUsd)),
-      stat('Edge captured', usd(p.edgeCapturedUsd), p.edgeCapturedUsd >= 0 ? 'fresh' : 'stale'),
-      stat('vs just holding', usd(p.vsHoldUsd)),
-      stat('Loss today', usd(p.realizedLossToday))),
-    el('table', { class: 'pf-rows' },
-      el('tr', {}, el('th', { text: 'Asset' }), el('th', { text: 'Holding' }), el('th', { text: 'Value' }), el('th', { text: 'Bought by Sentinel' })),
-      el('tr', {}, el('td', { text: 'USDT' }), el('td', { text: p.usdt.toFixed(2) }), el('td', { text: usd(p.usdt) }), el('td', { text: '—' })),
-      p.rows.map((r) => el('tr', {}, el('td', { text: r.market.split('/')[0] }), el('td', { text: fmt(r.base, 5) }), el('td', { text: usd(r.valueUsd) }), el('td', { text: r.acquired ? `${fmt(r.acquired, 4)} @ ${fmt(r.avgCost, 6)}` : '—' })))),
-    el('div', { class: 'settings' },
-      el('span', { text: `max order ${usd(pol.maxOrderUsd)}` }),
-      el('span', { text: `min edge ${pol.minNetEdgePct}%` }),
-      el('span', { text: `cooldown ${pol.cooldownSec}s` }),
-      el('span', { text: `daily loss limit ${usd(pol.dailyLossLimitUsd)}` }),
-      el('span', { text: `stop-loss ${pol.stopLossPct}%` }),
-      el('span', { text: `markets: ${pol.allowedMarkets.join(', ')}` })));
+  const mb = $('#mode-badge');
+  mb.textContent = p.paused ? `${st.mode} · paused` : `${st.mode} mode`;
+  mb.className = `badge${p.paused ? ' paused' : ''}`;
+  const kpi = (label, value, cls, hint) =>
+    el('div', { class: 'kpi' }, el('span', { class: 'kpi-label', text: label }), el('span', { class: `kpi-value ${cls || ''}`, text: value }), hint ? el('span', { class: 'kpi-hint', text: hint }) : null);
+  $('#pf-kpis').replaceChildren(
+    kpi('Portfolio value', usd(p.valueUsd)),
+    kpi('vs. just holding', (p.vsHoldUsd >= 0 ? '+' : '') + usd(p.vsHoldUsd), p.vsHoldUsd >= 0 ? 'pos' : 'neg', 'same start, no trading'),
+    kpi('Better than exchange price', (p.edgeCapturedUsd >= 0 ? '+' : '') + usd(p.edgeCapturedUsd), '', 'estimate, not locked-in profit'),
+    kpi('Loss today', usd(p.realizedLossToday), '', `limit ${usd(pol.dailyLossLimitUsd, 0)}`));
+  $('#pf-table').replaceChildren(
+    el('thead', {}, el('tr', {}, ['Asset', 'Amount', 'Value', 'Bought by agent'].map((t) => el('th', { text: t })))),
+    el('tbody', {},
+      el('tr', {}, el('td', { text: 'USDT' }), el('td', { text: amount(p.usdt) }), el('td', { text: usd(p.usdt) }), el('td', { text: '—' })),
+      p.rows.map((r) =>
+        el('tr', {}, el('td', { text: r.market.split('/')[0] }), el('td', { text: amount(r.base) }), el('td', { text: usd(r.valueUsd) }),
+          el('td', { text: r.acquired ? `${amount(r.acquired)} @ ${price(r.avgCost)}` : '—' })))));
+  const lim = [
+    ['Max per trade', usd(pol.maxOrderUsd, 0)],
+    ['Min edge after fees', `${pol.minNetEdgePct}%`],
+    ['Cooldown per market', pol.cooldownSec >= 3600 ? `${(pol.cooldownSec / 3600).toFixed(1)} h` : `${Math.round(pol.cooldownSec / 60)} min`],
+    ['Daily loss limit', usd(pol.dailyLossLimitUsd, 0)],
+    ['Stop-loss', `${pol.stopLossPct}%`],
+    ['Markets', pol.allowedMarkets.map((m) => m.split('/')[0]).join(', ') || 'none'],
+  ];
+  $('#pf-limits').replaceChildren(...lim.map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+  const ds = st.decisions.slice(0, 12);
+  $('#console-feed').replaceChildren(...(ds.length ? ds.map(consoleItem) : [el('div', { class: 'empty', text: 'No decisions yet — run a cycle.' })]));
 }
-
 async function loadOwner() {
   try {
-    const st = await getJson('/api/owner/state');
-    $('#owner').hidden = false;
-    $('#mode-chip').textContent = 'Owner console (local)';
-    $('#mode-chip').classList.add('owner');
-    renderPortfolio(st);
-    return true;
+    S.owner = await getJson('/api/owner/state');
+    if (!S.isOwner) {
+      S.isOwner = true;
+      $('#console-tab').hidden = false;
+      route();
+    }
+    renderOwner();
   } catch {
-    return false;
+    /* not running locally — public view only */
   }
 }
-
-wireChat('#chat-form', '#chat-input', '#chat-log', '/api/chat');
-wireChat('#owner-form', '#owner-input', '#owner-log', '/api/owner/chat', () => setTimeout(loadOwner, 300));
-$('#run-now').addEventListener('click', async (ev) => {
-  ev.target.disabled = true;
-  ev.target.textContent = 'Running…';
+wireChat({ form: $('#owner-form'), input: $('#owner-input'), log: $('#owner-log'), chips: $('#owner-chips'), endpoint: '/api/owner/chat', onReply: () => setTimeout(loadOwner, 300) });
+$('#run-now').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  b.textContent = 'Running…';
   try {
     await getJson('/api/owner/run', { method: 'POST' });
     await Promise.all([loadOwner(), loadHistory(), loadSnapshot()]);
   } finally {
-    ev.target.disabled = false;
-    ev.target.textContent = 'Run a cycle now';
+    b.disabled = false;
+    b.textContent = 'Run a cycle now';
   }
 });
 
+// ---------- boot ----------
+route();
 loadSnapshot();
 loadHistory();
-loadOwner().then((isOwner) => {
-  if (isOwner) setInterval(loadOwner, 15000);
+loadOwner().then(() => {
+  if (S.isOwner) setInterval(loadOwner, 15000);
 });
 setInterval(loadSnapshot, 30000);
-setInterval(loadHistory, 45000);
+setInterval(loadHistory, 60000);
+setInterval(tickLive, 1000);

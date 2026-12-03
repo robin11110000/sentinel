@@ -1,0 +1,11 @@
+# Netlify serves the documentation website only (the app itself is on Vercel).
+# docs-site/ is pre-built and committed: run `npm run build:docs` after editing docs/*.md.
+[build]
+  publish = "docs-site"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

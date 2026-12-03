@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Public API · Sentinel Docs</title>
+  <meta name="description" content="Base URL: https://sentinel-alpha-pink.vercel.app" />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html" aria-current="page">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="6-public-api">Public API</h1>
+<p>Base URL: <code>https://sentinel-alpha-pink.vercel.app</code></p>
+<ul>
+<li>JSON over HTTPS. No key needed.</li>
+<li>Read-only: no endpoint can change Sentinel&#39;s behaviour.</li>
+<li><strong>Unversioned and without an uptime guarantee.</strong> Fields may change while Sentinel is a prototype.</li>
+<li>Errors return a non-2xx status and <code>{ &quot;error&quot;: &quot;&lt;message&gt;&quot; }</code>.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Cache</th>
+<th>Typical latency</th>
+</tr>
+</thead><tbody><tr>
+<td><code>GET /api/snapshot</code></td>
+<td>20 s at the edge</td>
+<td>2–6 s uncached</td>
+</tr>
+<tr>
+<td><code>GET /api/history</code></td>
+<td>15 s at the edge</td>
+<td>2–8 s uncached</td>
+</tr>
+<tr>
+<td><code>POST /api/chat</code></td>
+<td>none</td>
+<td>3–10 s</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="get-apisnapshot"><a class="anchor" href="#get-apisnapshot" aria-label="Link to this section">#</a><code>GET /api/snapshot</code></h2>
+<p>Live integrity verdicts for every market, computed from HSK mainnet and exchange data at request time.</p>
+<pre><code class="language-jsonc">{
+  &quot;at&quot;: 1796253377964,              // ms timestamp
+  &quot;block&quot;: &quot;30953121&quot;,              // HSK mainnet block read
+  &quot;policy&quot;: { &quot;maxOrderUsd&quot;: 50, &quot;minNetEdgePct&quot;: 0.15, ... },
+  &quot;policyHash&quot;: &quot;0xf6c7b840…&quot;,
+  &quot;markets&quot;: [
+    {
+      &quot;market&quot;: &quot;WBTC/USDT&quot;,
+      &quot;asset&quot;: &quot;BTC&quot;,
+      &quot;pool&quot;: &quot;0xd9EA2cE4…449A&quot;,
+      &quot;spot&quot;: 60687.38,              // HSKSwap price (USDT)
+      &quot;twap&quot;: { &quot;60&quot;: 60684.9, &quot;300&quot;: 60684.9, &quot;900&quot;: 60684.9 },
+      &quot;depth1pctUsd&quot;: 298,           // $ of trading that moves the price 1%
+      &quot;reservesUsd&quot;: 89969,
+      &quot;recentSwaps&quot;: 0,              // swaps in the last 150 blocks
+      &quot;ref&quot;: {
+        &quot;asset&quot;: &quot;BTC&quot;,
+        &quot;price&quot;: 59032,              // median of trusted sources, or null
+        &quot;usableCount&quot;: 5,
+        &quot;dispersionPct&quot;: 0.16,
+        &quot;sources&quot;: [ { &quot;source&quot;: &quot;OKX&quot;, &quot;price&quot;: 59032, &quot;usable&quot;: true }, ... ]
+      },
+      &quot;verdict&quot;: {
+        &quot;summary&quot;: &quot;APPROVED: SELL $50 of WBTC/USDT (net edge +2.22%)&quot;,
+        &quot;approved&quot;: true,
+        &quot;flags&quot;: 0,                  // bitmask of failed blocking checks
+        &quot;candidate&quot;: {
+          &quot;side&quot;: &quot;SELL&quot;, &quot;gapPct&quot;: 2.80, &quot;sizeUsd&quot;: 50,
+          &quot;expectedImpactPct&quot;: 0.17, &quot;expectedNetEdgePct&quot;: 2.22, &quot;expectedProfitUsd&quot;: 1.11
+        },
+        &quot;checks&quot;: [
+          { &quot;name&quot;: &quot;REF_UNRELIABLE&quot;, &quot;passed&quot;: true, &quot;blocking&quot;: true,
+            &quot;reason&quot;: &quot;Reference 59032.0 agreed by 5 sources (spread 0.16%)&quot; },
+          ...
+        ]
+      }
+    }
+  ],
+  &quot;oracles&quot;: [
+    { &quot;name&quot;: &quot;APRO HSK/USD&quot;, &quot;price&quot;: 0.0805, &quot;ageSec&quot;: 72666, &quot;heartbeatSec&quot;: 3600, &quot;fresh&quot;: false }
+  ]
+}
+</code></pre>
+<ul>
+<li><code>verdict.summary</code> starts with <code>APPROVED</code>, <code>HOLD</code> or <code>REFUSED</code>.</li>
+<li><code>ref.sources[].usable</code> is <code>false</code> for excluded sources, with a <code>note</code> explaining why (e.g. book spread or depth).</li>
+<li>Flag values are listed in <a href="onchain-record.html#flags">The on-chain record</a>.</li>
+</ul>
+<hr>
+<h2 id="get-apihistory"><a class="anchor" href="#get-apihistory" aria-label="Link to this section">#</a><code>GET /api/history</code></h2>
+<p>The most recent on-chain decisions (up to 60) from <code>SentinelLog</code> on HSK testnet, newest first.</p>
+<pre><code class="language-jsonc">{
+  &quot;contract&quot;: &quot;0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09&quot;,
+  &quot;explorer&quot;: &quot;https://testnet-explorer.hsk.xyz/address/0xFd1a…af09&quot;,
+  &quot;count&quot;: &quot;44&quot;,                     // total entries ever recorded
+  &quot;head&quot;: &quot;0x2d584cc9…&quot;,             // current chain head
+  &quot;policyHash&quot;: &quot;0xf6c7b840…&quot;,       // active risk policy
+  &quot;decisions&quot;: [
+    {
+      &quot;id&quot;: &quot;43&quot;,
+      &quot;market&quot;: &quot;WBTC/USDT&quot;,
+      &quot;action&quot;: &quot;SELL&quot;,              // REFUSE | BUY | SELL | HOLD | STOP
+      &quot;flags&quot;: 0,
+      &quot;baseDelta&quot;: -0.000843,        // + bought / − sold, in asset units
+      &quot;refPrice&quot;: 59261.9,           // exchange reference at decision time
+      &quot;price&quot;: 60453.0,              // pool price at decision time
+      &quot;evidenceHash&quot;: &quot;0x…&quot;,
+      &quot;head&quot;: &quot;0x…&quot;,                 // chain head after this entry
+      &quot;tx&quot;: &quot;0x…&quot;,                   // HSK testnet transaction
+      &quot;ts&quot;: 1796170000               // block timestamp (seconds)
+    }
+  ]
+}
+</code></pre>
+<hr>
+<h2 id="post-apichat"><a class="anchor" href="#post-apichat" aria-label="Link to this section">#</a><code>POST /api/chat</code></h2>
+<p>Ask a question about Sentinel&#39;s decisions. The answer is grounded in the live snapshot and the 15 most recent on-chain decisions.</p>
+<p><strong>Request</strong></p>
+<pre><code class="language-http">POST /api/chat
+Content-Type: application/json
+
+{ &quot;message&quot;: &quot;Why are you refusing WHSK?&quot; }
+</code></pre>
+<ul>
+<li><code>message</code>: a required string of 1–500 characters.</li>
+</ul>
+<p><strong>Response</strong></p>
+<pre><code class="language-json">{ &quot;reply&quot;: &quot;I&#39;m refusing WHSK/USDT because only one exchange price can be trusted right now…&quot; }
+</code></pre>
+<div class="table-wrap"><table><thead><tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead><tbody><tr>
+<td>200</td>
+<td>Answer returned</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Missing or too-long message</td>
+</tr>
+<tr>
+<td>405</td>
+<td>Not a POST</td>
+</tr>
+<tr>
+<td>429</td>
+<td>More than 6 questions per minute from your IP</td>
+</tr>
+<tr>
+<td>502</td>
+<td>The AI or market data was unavailable</td>
+</tr>
+</tbody></table></div>
+<p>The rate limit is kept per server instance, so it&#39;s approximate.</p>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="self-hosting.html"><span>Previous</span>Running your own agent</a>
+        <a class="pager-link next" href="onchain-record.html"><span>Next</span>On-chain record</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

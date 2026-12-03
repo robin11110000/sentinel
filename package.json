@@ -12,7 +12,8 @@
     "agent": "tsx agent/run.ts",
     "once": "tsx agent/run.ts --once",
     "serve": "tsx agent/serve.ts",
-    "build:api": "node scripts/build-api.mjs"
+    "build:api": "node scripts/build-api.mjs",
+    "build:docs": "node scripts/build-docs.mjs"
   },
   "license": "MIT",
   "dependencies": {
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "esbuild": "^0.24.2",
+    "marked": "^12.0.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

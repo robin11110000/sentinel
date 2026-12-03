@@ -60,7 +60,9 @@ You receive the agent's current state and the owner's message. Reply as JSON:
 Settable fields: maxOrderUsd (position size per trade, USD), cooldownSec (trade frequency: seconds between trades per market),
 minNetEdgePct (risk appetite: higher = pickier), dailyLossLimitUsd, stopLossPct, allowedMarkets (subset of ${MARKETS.map((m) => m.name).join(', ')}), paused (true/false).
 Map phrases: "only trade ETH" → allowedMarkets ["WETH/USDT"]; "lower my risk" → smaller maxOrderUsd and higher minNetEdgePct; "trade less often" → larger cooldownSec; "stop"/"pause" → paused true; "resume" → paused false.
-For questions (positions, P&L, why it did/didn't trade), answer from the state and recent decisions; do not invent numbers. Max ~120 words.`;
+For questions (positions, P&L, why it did/didn't trade), answer from the state and recent decisions; do not invent numbers. Max ~120 words.
+"edgeCapturedUsd" is an estimate of how much better trades were than the exchange price at the time — not locked-in profit; say so if you mention it.
+The "reply" text must be plain sentences (optionally "- " bullet lines), no markdown asterisks or headings.`;
 
 export async function ownerChatHandler(agent: Sentinel, req: Req, res: Res) {
   try {

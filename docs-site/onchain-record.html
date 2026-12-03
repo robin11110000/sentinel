@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The on-chain record · Sentinel Docs</title>
+  <meta name="description" content="The market data behind the decisions comes from HSK Chain mainnet. The record lives on testnet for this prototype." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html" aria-current="page">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="7-the-on-chain-record">The on-chain record</h1>
+<h2 id="deployment"><a class="anchor" href="#deployment" aria-label="Link to this section">#</a>Deployment</h2>
+<div class="table-wrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr>
+</thead><tbody><tr>
+<td>Contract</td>
+<td><code>SentinelLog</code></td>
+</tr>
+<tr>
+<td>Network</td>
+<td>HSK Chain <strong>testnet</strong> (chain ID 133)</td>
+</tr>
+<tr>
+<td>Address</td>
+<td><a href="https://testnet-explorer.hsk.xyz/address/0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09" target="_blank" rel="noopener"><code>0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09</code><span class="ext" aria-hidden="true">↗</span></a></td>
+</tr>
+<tr>
+<td>Deployed at block</td>
+<td>36,531,854</td>
+</tr>
+<tr>
+<td>Source</td>
+<td><a href="https://github.com/robin11110000/sentinel/blob/main/contracts/src/SentinelLog.sol" target="_blank" rel="noopener"><code>contracts/src/SentinelLog.sol</code><span class="ext" aria-hidden="true">↗</span></a></td>
+</tr>
+<tr>
+<td>Holds funds</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<p>The market data behind the decisions comes from HSK Chain <strong>mainnet</strong>. The record lives on testnet for this prototype.</p>
+<h2 id="interface"><a class="anchor" href="#interface" aria-label="Link to this section">#</a>Interface</h2>
+<pre><code class="language-solidity">// State
+address public owner;        // can change the agent, the policy, pause
+address public agent;        // the only address allowed to write decisions
+bool    public paused;
+bytes32 public policyHash;   // hash of the active risk policy
+bytes32 public head;         // current hash-chain head
+uint256 public count;        // number of decisions recorded
+
+// Write (agent only)
+function log(bytes32 market, uint8 action, uint32 flags, int256 amountIn,
+             uint256 refPriceE8, uint256 poolPriceE8, bytes32 evidenceHash) returns (uint256 id);
+
+// Owner only
+function setPolicy(bytes32 policyHash);
+function setAgent(address agent);
+function setPaused(bool paused);
+function transferOwnership(address owner);
+
+// Events
+event Decision(uint256 indexed id, bytes32 indexed market, uint8 action, uint32 flags,
+               int256 amountIn, uint256 refPriceE8, uint256 poolPriceE8,
+               bytes32 evidenceHash, bytes32 newHead);
+event PolicyUpdated(bytes32 policyHash);
+event AgentUpdated(address agent);
+event Paused(bool paused);
+event OwnershipTransferred(address owner);
+</code></pre>
+<h2 id="fields"><a class="anchor" href="#fields" aria-label="Link to this section">#</a>Fields</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Encoding</th>
+</tr>
+</thead><tbody><tr>
+<td><code>market</code></td>
+<td>The market name as bytes32, e.g. <code>&quot;WBTC/USDT&quot;</code> right-padded with zeros</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>See <a href="#actions">Actions</a></td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>Bitmask; see <a href="#flags">Flags</a></td>
+</tr>
+<tr>
+<td><code>amountIn</code></td>
+<td>Asset amount × 10¹⁸, positive for buys, negative for sells, 0 for refusals. This is normalized to 18 decimals regardless of the token&#39;s own decimals.</td>
+</tr>
+<tr>
+<td><code>refPriceE8</code></td>
+<td>Exchange reference price × 10⁸ (USDT per unit)</td>
+</tr>
+<tr>
+<td><code>poolPriceE8</code></td>
+<td>HSKSwap pool price × 10⁸</td>
+</tr>
+<tr>
+<td><code>evidenceHash</code></td>
+<td>keccak256 of the decision&#39;s full evidence record (JSON)</td>
+</tr>
+</tbody></table></div>
+<h3 id="actions"><a class="anchor" href="#actions" aria-label="Link to this section">#</a>Actions</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead><tbody><tr>
+<td>0</td>
+<td><code>REFUSE</code></td>
+<td>An opportunity was seen and blocked by a check, a limit or the AI</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>BUY</code></td>
+<td>Bought the asset from the pool</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>SELL</code></td>
+<td>Sold the asset into the pool</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>HOLD</code></td>
+<td>Nothing worth considering (not currently recorded)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>STOP</code></td>
+<td>Risk exit (stop-loss)</td>
+</tr>
+</tbody></table></div>
+<h3 id="flags"><a class="anchor" href="#flags" aria-label="Link to this section">#</a>Flags</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Bit</th>
+<th>Value</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead><tbody><tr>
+<td>0</td>
+<td>1</td>
+<td><code>TWAP_DEVIATION</code></td>
+<td>Price moved more than 1% from its 5-minute average</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td><code>LARGE_SWAP</code></td>
+<td>A price-moving swap hit the pool in the last ~5 minutes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td><code>DEPTH</code></td>
+<td>Pool too thin for a safe trade</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8</td>
+<td><code>NO_EDGE</code></td>
+<td>The gap doesn&#39;t survive fees, impact and buffer</td>
+</tr>
+<tr>
+<td>4</td>
+<td>16</td>
+<td><code>REF_UNRELIABLE</code></td>
+<td>Too few trusted exchange prices, or they disagree</td>
+</tr>
+<tr>
+<td>5</td>
+<td>32</td>
+<td><code>ORACLE_STALE</code></td>
+<td>An on-chain oracle is past its heartbeat (informational)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>64</td>
+<td><code>RISK_LIMIT</code></td>
+<td>Blocked by the agent&#39;s own risk limits</td>
+</tr>
+<tr>
+<td>7</td>
+<td>128</td>
+<td><code>AI_SKIP</code></td>
+<td>The AI reviewer declined</td>
+</tr>
+</tbody></table></div>
+<h2 id="the-hash-chain"><a class="anchor" href="#the-hash-chain" aria-label="Link to this section">#</a>The hash chain</h2>
+<p>Each <code>log</code> call updates the head:</p>
+<pre><code>head₀ = 0x00…00
+headₙ = keccak256(abi.encode(headₙ₋₁, id, market, action, flags, amountIn,
+                             refPriceE8, poolPriceE8, evidenceHash, policyHash))
+</code></pre>
+<p><code>policyHash</code> is the contract&#39;s active policy at the moment of logging, so every entry is bound to the rules it was made under.</p>
+<h2 id="how-to-verify-the-record-yourself"><a class="anchor" href="#how-to-verify-the-record-yourself" aria-label="Link to this section">#</a>How to verify the record yourself</h2>
+<ol>
+<li>Fetch every <code>Decision</code> and <code>PolicyUpdated</code> event from block 36,531,854 onward. The public RPC accepts ranges of up to about 5,000 blocks per request.</li>
+<li>Order all events by block and log index. Track the active <code>policyHash</code> as you pass each <code>PolicyUpdated</code>.</li>
+<li>Starting from <code>head = 0x00…00</code>, recompute <code>head</code> for each <code>Decision</code> using the formula above.</li>
+<li>Check that:<ul>
+<li>each recomputed head equals that event&#39;s <code>newHead</code>;</li>
+<li>the <code>id</code>s run 0, 1, 2, … with no gaps;</li>
+<li>the final head equals the contract&#39;s <code>head()</code>, and the number of entries equals <code>count()</code>.</li>
+</ul>
+</li>
+</ol>
+<p>If any past entry had been altered, removed or reordered, steps 3–4 would fail.</p>
+<p><strong>What verification does not show</strong></p>
+<ul>
+<li>That every decision was recorded. The agent chooses what to log; see <a href="security.html">Security, trust and limitations</a>.</li>
+<li>That the evidence behind an <code>evidenceHash</code> is what it claims. The evidence records aren&#39;t published yet, so a fingerprint can&#39;t be checked against its inputs. Planned.</li>
+</ul>
+<h2 id="the-risk-policy-hash"><a class="anchor" href="#the-risk-policy-hash" aria-label="Link to this section">#</a>The risk policy hash</h2>
+<p>The policy hash is <code>keccak256</code> of the full policy (every threshold and limit) serialized as JSON with sorted keys. Sentinel calls <code>setPolicy</code> at start-up and after every owner change in the console, so a change in the rules is always visible on-chain as a <code>PolicyUpdated</code> event.</p>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="api.html"><span>Previous</span>Public API</a>
+        <a class="pager-link next" href="security.html"><span>Next</span>Security &amp; limitations</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#deployment">Deployment</a></li><li><a href="#interface">Interface</a></li><li><a href="#fields">Fields</a></li><li><a href="#the-hash-chain">The hash chain</a></li><li><a href="#how-to-verify-the-record-yourself">How to verify the record yourself</a></li><li><a href="#the-risk-policy-hash">The risk policy hash</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

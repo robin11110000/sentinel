@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sentinel Docs</title>
+  <meta name="description" content="Sentinel is an AI trading agent for HSKSwap on HSK Chain. Every trade it makes has to pass market-integrity checks that the AI cannot override, and its trades a" />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html" aria-current="page">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="sentinel-documentation">Sentinel documentation</h1>
+<p>Sentinel is an AI trading agent for <strong>HSKSwap</strong> on <strong>HSK Chain</strong>. Every trade it makes has to pass market-integrity checks that the AI cannot override, and its trades and refusals are recorded on-chain in a tamper-evident log.</p>
+<p><strong>Version:</strong> 0.1 (hackathon prototype) · <strong>Live site:</strong> <a href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">https://sentinel-alpha-pink.vercel.app<span class="ext" aria-hidden="true">↗</span></a> · <strong>Source:</strong> <a href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">https://github.com/robin11110000/sentinel<span class="ext" aria-hidden="true">↗</span></a></p>
+<h2 id="contents"><a class="anchor" href="#contents" aria-label="Link to this section">#</a>Contents</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>#</th>
+<th>Document</th>
+<th>Read it if you want to…</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td><a href="overview.html">Product overview</a></td>
+<td>understand what Sentinel is, who it&#39;s for and why it exists</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="services.html">Services</a></td>
+<td>see everything Sentinel offers today, and what&#39;s planned</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="how-it-works.html">How Sentinel decides</a></td>
+<td>know exactly how a trade is approved or refused, with every threshold</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="user-guide.html">Using Sentinel</a></td>
+<td>use the public site, or control your own agent from the console</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="self-hosting.html">Running your own agent</a></td>
+<td>install, configure and run Sentinel yourself</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="api.html">Public API</a></td>
+<td>read live verdicts and the decision record from your own code</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="onchain-record.html">The on-chain record</a></td>
+<td>verify Sentinel&#39;s decisions independently</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="security.html">Security, trust and limitations</a></td>
+<td>know what Sentinel does <em>not</em> guarantee, and its known issues</td>
+</tr>
+</tbody></table></div>
+<h2 id="status-labels-used-in-these-docs"><a class="anchor" href="#status-labels-used-in-these-docs" aria-label="Link to this section">#</a>Status labels used in these docs</h2>
+<ul>
+<li><strong>Available</strong>: built, running and verified.</li>
+<li><strong>Built, not yet proven</strong>: the code exists, but it hasn&#39;t been exercised end to end.</li>
+<li><strong>Planned</strong>: not built yet.</li>
+</ul>
+<h2 id="at-a-glance"><a class="anchor" href="#at-a-glance" aria-label="Link to this section">#</a>At a glance</h2>
+<div class="table-wrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr>
+</thead><tbody><tr>
+<td>Markets</td>
+<td>WHSK/USDT, WETH/USDT, WBTC/USDT (HSKSwap 0.3% pools)</td>
+</tr>
+<tr>
+<td>Market data</td>
+<td>HSK Chain mainnet (chain 177) and up to 5 centralized exchanges</td>
+</tr>
+<tr>
+<td>Decision record</td>
+<td><code>SentinelLog</code> contract on HSK Chain testnet (chain 133)</td>
+</tr>
+<tr>
+<td>AI model</td>
+<td>Google Gemini (free tier), with automatic model fallback</td>
+</tr>
+<tr>
+<td>Trading modes</td>
+<td>Paper (available), Fork (built, not yet proven), Live (not implemented)</td>
+</tr>
+<tr>
+<td>Default limits</td>
+<td>$50 per trade, $100 per market, $10 daily loss, 5-minute cooldown, 3% stop-loss</td>
+</tr>
+</tbody></table></div>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <span></span>
+        <a class="pager-link next" href="overview.html"><span>Next</span>Product overview</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#contents">Contents</a></li><li><a href="#status-labels-used-in-these-docs">Status labels used in these docs</a></li><li><a href="#at-a-glance">At a glance</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

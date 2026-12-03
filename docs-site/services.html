@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Services · Sentinel Docs</title>
+  <meta name="description" content="What Sentinel offers today, who each service is for, how to reach it, and its status." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html" aria-current="page">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="2-services">Services</h1>
+<p>What Sentinel offers today, who each service is for, how to reach it, and its status.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th>
+<th>For</th>
+<th>Access</th>
+<th>Status</th>
+</tr>
+</thead><tbody><tr>
+<td><a href="#1-live-market-verdicts">Live market verdicts</a></td>
+<td>Everyone</td>
+<td>Website · API</td>
+<td>Available</td>
+</tr>
+<tr>
+<td><a href="#2-on-chain-decision-record">On-chain decision record</a></td>
+<td>Everyone</td>
+<td>Website · API · HSK Chain</td>
+<td>Available, with known gaps</td>
+</tr>
+<tr>
+<td><a href="#3-ask-sentinel-public-chat">Ask Sentinel (public chat)</a></td>
+<td>Everyone</td>
+<td>Website · API</td>
+<td>Available</td>
+</tr>
+<tr>
+<td><a href="#4-autonomous-trading-agent">Autonomous trading agent</a></td>
+<td>Owners</td>
+<td>Self-hosted</td>
+<td>Paper: Available · Fork: Built, not yet proven · Live: not implemented</td>
+</tr>
+<tr>
+<td><a href="#5-owner-console-and-chat-control">Owner console and chat control</a></td>
+<td>Owners</td>
+<td><code>localhost</code> only</td>
+<td>Available</td>
+</tr>
+<tr>
+<td><a href="#6-public-read-api">Public read API</a></td>
+<td>Developers</td>
+<td>HTTPS</td>
+<td>Available</td>
+</tr>
+<tr>
+<td><a href="#planned-services">Planned services</a></td>
+<td>—</td>
+<td>—</td>
+<td>Planned</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="1-live-market-verdicts"><a class="anchor" href="#1-live-market-verdicts" aria-label="Link to this section">#</a>1. Live market verdicts</h2>
+<p><strong>What it does.</strong> For each HSKSwap market, Sentinel runs its integrity checks against live data and shows what it would decide right now for a trade of up to $50: whether it would trade, which way, and why. If it refuses, it shows which check failed and the numbers behind it.</p>
+<p><strong>What you see per market</strong></p>
+<ul>
+<li>A one-line verdict, e.g. <em>&quot;Would sell $50 of WBTC: HSKSwap is 2.88% above the exchanges, +2.30% left after the fee and its own price impact&quot;</em>, or <em>&quot;Refusing: exchange prices can&#39;t be trusted&quot;</em>.</li>
+<li>A <strong>price-gap meter</strong>: each exchange&#39;s price, the HSKSwap price, and the band where a gap is too small to be worth trading after fees.</li>
+<li>Five checks, each pass or fail with its reason: <em>exchange prices agree · price is stable · no bait swaps · worth it after fees · pool deep enough</em>.</li>
+<li>Pool depth (how much trading moves the price 1%).</li>
+<li>A warning when HSK Chain&#39;s on-chain oracles are stale.</li>
+</ul>
+<p><strong>Important.</strong> These verdicts cover the <strong>market checks only</strong>. A running agent also applies its own position, cooldown and loss limits, so it may still decline a market that shows &quot;Passes all checks&quot;.</p>
+<p><strong>Access.</strong> The website&#39;s <em>Live</em> tab, refreshed every 30 seconds, or <a href="api.html#get-apisnapshot"><code>GET /api/snapshot</code></a>.</p>
+<p><strong>Status.</strong> Available.</p>
+<hr>
+<h2 id="2-on-chain-decision-record"><a class="anchor" href="#2-on-chain-decision-record" aria-label="Link to this section">#</a>2. On-chain decision record</h2>
+<p><strong>What it does.</strong> Sentinel writes its trades and refusals to the <code>SentinelLog</code> contract on HSK Chain. Each entry records the market, the action, the reasons as flags, the amount, the pool and reference prices, a fingerprint of the full evidence, and the active risk policy. Each entry is hash-chained to the one before it, so changing, removing or reordering a past entry breaks the chain.</p>
+<p><strong>What you can do</strong></p>
+<ul>
+<li>Browse the record on the website&#39;s <em>Decision record</em> tab: readable entries, filters by trades/refusals and market, and a link to each transaction.</li>
+<li>See the chain head, the entry count and the active risk-policy hash.</li>
+<li>Verify the chain yourself from the contract&#39;s events. See <a href="onchain-record.html">The on-chain record</a>.</li>
+</ul>
+<p><strong>Status.</strong> Available on HSK Chain testnet, with known gaps:</p>
+<ul>
+<li>&quot;No opportunity&quot; holds aren&#39;t recorded.</li>
+<li>A repeated identical refusal is re-recorded at most every 30 minutes.</li>
+<li>On-chain logging is currently best-effort. One paper trade failed to record because of a network error.</li>
+<li>The evidence behind each fingerprint isn&#39;t published yet.</li>
+</ul>
+<p>See <a href="security.html#known-issues">Security, trust and limitations</a>.</p>
+<hr>
+<h2 id="3-ask-sentinel-public-chat"><a class="anchor" href="#3-ask-sentinel-public-chat" aria-label="Link to this section">#</a>3. Ask Sentinel (public chat)</h2>
+<p><strong>What it does.</strong> A chat that answers questions about Sentinel&#39;s current decisions, using the live verdicts and the recent on-chain record as its only source. Examples:</p>
+<ul>
+<li><em>&quot;Why are you refusing WHSK?&quot;</em></li>
+<li><em>&quot;Is the WBTC gap real?&quot;</em></li>
+<li><em>&quot;Why do you ignore on-chain oracles?&quot;</em></li>
+</ul>
+<p><strong>Boundaries</strong></p>
+<ul>
+<li><strong>Read-only.</strong> It cannot change settings or place trades, and says so if asked.</li>
+<li>It&#39;s instructed to cite real numbers, not invent them, and to be clear that a price gap isn&#39;t guaranteed profit.</li>
+<li>Limited to 6 questions per minute per visitor.</li>
+</ul>
+<p><strong>Access.</strong> The <strong>Ask Sentinel</strong> button on the website, or <a href="api.html#post-apichat"><code>POST /api/chat</code></a>.</p>
+<p><strong>Status.</strong> Available. It depends on the free Gemini tier, so it can be briefly unavailable when the tier&#39;s rate limit is hit.</p>
+<hr>
+<h2 id="4-autonomous-trading-agent"><a class="anchor" href="#4-autonomous-trading-agent" aria-label="Link to this section">#</a>4. Autonomous trading agent</h2>
+<p><strong>What it does.</strong> Runs the full decision cycle every 60 seconds for each allowed market: integrity checks → risk limits → AI review → quote → execute → record. It keeps its own portfolio, enforces a stop-loss on positions it opened, and commits its risk policy&#39;s hash on-chain at start-up and whenever the owner changes it.</p>
+<p><strong>Modes</strong></p>
+<div class="table-wrap"><table><thead><tr>
+<th>Mode</th>
+<th>What happens</th>
+<th>Status</th>
+</tr>
+</thead><tbody><tr>
+<td><code>paper</code></td>
+<td>Fills at the real HSKSwap QuoterV2 quote; no transaction is sent. Starts with 300 USDT plus $100 each of WHSK, WETH and WBTC.</td>
+<td>Available</td>
+</tr>
+<tr>
+<td><code>fork</code></td>
+<td>Sends real swaps (approve → <code>exactInputSingle</code> with minimum output) to a local fork of HSK mainnet.</td>
+<td>Built, not yet proven end to end</td>
+</tr>
+<tr>
+<td><code>live</code></td>
+<td>Would trade on HSK mainnet.</td>
+<td><strong>Not implemented.</strong> No mainnet wallet is wired up, so it fails on the first trade.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Access.</strong> Self-hosted. See <a href="self-hosting.html">Running your own agent</a>.</p>
+<hr>
+<h2 id="5-owner-console-and-chat-control"><a class="anchor" href="#5-owner-console-and-chat-control" aria-label="Link to this section">#</a>5. Owner console and chat control</h2>
+<p><strong>What it does.</strong> When the agent runs on your computer, the website gains a <em>Console</em> tab.</p>
+<ul>
+<li><strong>Portfolio:</strong><ul>
+<li>Value.</li>
+<li>Result versus simply holding the starting portfolio.</li>
+<li>&quot;Better than exchange price&quot;, an estimate and not locked-in profit.</li>
+<li>Today&#39;s loss against the daily limit.</li>
+</ul>
+</li>
+<li><strong>Holdings:</strong> what the agent holds, and the average cost of anything it bought.</li>
+<li><strong>Limits:</strong> the active values.</li>
+<li><strong>Decisions:</strong> the agent&#39;s recent decisions with reasons, including the AI&#39;s.</li>
+<li><strong>A chat</strong> that answers questions and <strong>changes settings</strong> in plain language:</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th>You say</th>
+<th>What changes</th>
+</tr>
+</thead><tbody><tr>
+<td>&quot;Only trade ETH&quot;</td>
+<td>Allowed markets → WETH/USDT</td>
+</tr>
+<tr>
+<td>&quot;Lower my risk&quot;</td>
+<td>Smaller max order, higher minimum edge</td>
+</tr>
+<tr>
+<td>&quot;Trade less often&quot;</td>
+<td>Longer cooldown</td>
+</tr>
+<tr>
+<td>&quot;Pause&quot; / &quot;Resume&quot;</td>
+<td>Stops / restarts new trades</td>
+</tr>
+<tr>
+<td>&quot;How am I doing?&quot;</td>
+<td>Nothing; it answers from your portfolio</td>
+</tr>
+</tbody></table></div>
+<p><strong>Safety rules</strong></p>
+<ul>
+<li>Changes that <strong>reduce</strong> risk apply immediately.</li>
+<li>Changes that <strong>increase</strong> risk need you to reply <strong>&quot;confirm&quot;</strong>. Until then, nothing changes.</li>
+<li>Hard bounds apply even to the owner, e.g. a max order of at most $500.</li>
+<li>Every applied change commits the new risk-policy hash on-chain.</li>
+</ul>
+<p><strong>Access.</strong> <code>http://localhost:8787</code> while <code>npm run serve</code> is running. Never exposed to the internet. See <a href="user-guide.html#the-owner-console">Using Sentinel</a>.</p>
+<p><strong>Status.</strong> Available.</p>
+<hr>
+<h2 id="6-public-read-api"><a class="anchor" href="#6-public-read-api" aria-label="Link to this section">#</a>6. Public read API</h2>
+<p><strong>What it does.</strong> The same live verdicts, decision record and chat used by the website, as JSON over HTTPS. Useful for dashboards, other agents, or independent monitoring of HSKSwap market health.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Returns</th>
+</tr>
+</thead><tbody><tr>
+<td><code>GET /api/snapshot</code></td>
+<td>Live verdicts for all markets, oracle freshness, active policy</td>
+</tr>
+<tr>
+<td><code>GET /api/history</code></td>
+<td>The latest 60 on-chain decisions, chain head, count, policy hash</td>
+</tr>
+<tr>
+<td><code>POST /api/chat</code></td>
+<td>An answer to a question about Sentinel&#39;s decisions</td>
+</tr>
+</tbody></table></div>
+<p><strong>Status.</strong> Available. It&#39;s unversioned, comes with no uptime guarantee, and may change. See <a href="api.html">Public API</a>.</p>
+<hr>
+<h2 id="planned-services"><a class="anchor" href="#planned-services" aria-label="Link to this section">#</a>Planned services</h2>
+<p>Not built yet. Listed so it&#39;s clear what is and isn&#39;t offered.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Service</th>
+<th>What it would do</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Integrity check as a service</strong></td>
+<td>Let any trading agent ask Sentinel &quot;is this market safe to trade right now?&quot; before it trades, paid per call through HashKey&#39;s HSP payments.</td>
+</tr>
+<tr>
+<td><strong>Published evidence and a verify tool</strong></td>
+<td>Publish the full evidence behind each on-chain fingerprint, with a page that recomputes it, so anyone can check a decision&#39;s inputs.</td>
+</tr>
+<tr>
+<td><strong>Complete decision coverage</strong></td>
+<td>Record a periodic fingerprint covering every decision, including holds, at the cost of one transaction per batch.</td>
+</tr>
+<tr>
+<td><strong>Mainnet record and live trading</strong></td>
+<td>Deploy <code>SentinelLog</code> to HSK mainnet and wire up mainnet execution.</td>
+</tr>
+<tr>
+<td><strong>Enforced vault</strong></td>
+<td>A contract that executes and records a trade in the same transaction, so an unrecorded trade is impossible.</td>
+</tr>
+<tr>
+<td><strong>Attack demonstration</strong></td>
+<td>A reproducible test on a fork of HSK mainnet: a sandwich attack and a pump-bait, run against a naive bot and against Sentinel.</td>
+</tr>
+</tbody></table></div>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="overview.html"><span>Previous</span>Product overview</a>
+        <a class="pager-link next" href="how-it-works.html"><span>Next</span>How Sentinel decides</a>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#1-live-market-verdicts">1. Live market verdicts</a></li><li><a href="#2-on-chain-decision-record">2. On-chain decision record</a></li><li><a href="#3-ask-sentinel-public-chat">3. Ask Sentinel (public chat)</a></li><li><a href="#4-autonomous-trading-agent">4. Autonomous trading agent</a></li><li><a href="#5-owner-console-and-chat-control">5. Owner console and chat control</a></li><li><a href="#6-public-read-api">6. Public read API</a></li><li><a href="#planned-services">Planned services</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security, trust and limitations · Sentinel Docs</title>
+  <meta name="description" content="Sentinel is an unaudited prototype. This page lists what it relies on, what it guarantees, what it doesn't, and the issues known today." />
+  <meta name="theme-color" content="#0a0d12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span>Sentinel</span><span class="brand-docs">Docs</span>
+    </a>
+    <div class="topbar-right">
+      <span class="version">v0.1 · prototype</span>
+      <a class="top-link" href="https://github.com/robin11110000/sentinel" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://sentinel-alpha-pink.vercel.app" target="_blank" rel="noopener">Open the app</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <div class="nav-group">
+        <p class="nav-title">Getting started</p>
+        <ul><li><a href="index.html">Introduction</a></li><li><a href="overview.html">Product overview</a></li><li><a href="services.html">Services</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Guides</p>
+        <ul><li><a href="how-it-works.html">How Sentinel decides</a></li><li><a href="user-guide.html">Using Sentinel</a></li><li><a href="self-hosting.html">Running your own agent</a></li></ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html" aria-current="page">Security &amp; limitations</a></li></ul>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+    <main id="content" class="content">
+      <article class="prose">
+<h1 id="8-security-trust-and-limitations">Security, trust and limitations</h1>
+<p>Sentinel is an <strong>unaudited prototype</strong>. This page lists what it relies on, what it guarantees, what it doesn&#39;t, and the issues known today.</p>
+<h2 id="what-is-verified"><a class="anchor" href="#what-is-verified" aria-label="Link to this section">#</a>What is verified</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead><tbody><tr>
+<td>HSKSwap pools are thin</td>
+<td>Read directly from the pool contracts; shown live on the website</td>
+</tr>
+<tr>
+<td>HSK Chain&#39;s on-chain oracles are stale</td>
+<td>Read directly from the oracle contracts; ages shown live</td>
+</tr>
+<tr>
+<td>Unreliable exchange books are excluded</td>
+<td>Live order-book spread and depth; shown per source in each verdict</td>
+</tr>
+<tr>
+<td>The AI can&#39;t override a check or limit</td>
+<td>Code structure: the AI is called only after all checks and limits pass, and its answer is restricted to CONFIRM or SKIP</td>
+</tr>
+<tr>
+<td>The integrity checks behave as described</td>
+<td>11 unit tests, one or more per refusal reason (<code>npm test</code>)</td>
+</tr>
+<tr>
+<td>Only the agent can write to the log; only the owner can change it</td>
+<td>8 contract tests (<code>forge test</code>)</td>
+</tr>
+<tr>
+<td>Riskier owner changes need confirmation</td>
+<td>Tested end to end in the console</td>
+</tr>
+</tbody></table></div>
+<h2 id="trust-model"><a class="anchor" href="#trust-model" aria-label="Link to this section">#</a>Trust model</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>You trust…</th>
+<th>For…</th>
+<th>Mitigation</th>
+</tr>
+</thead><tbody><tr>
+<td>HSK Chain mainnet RPC</td>
+<td>Pool prices, TWAPs, swaps</td>
+<td>Public chain data; anyone can cross-check</td>
+</tr>
+<tr>
+<td>Exchange public APIs</td>
+<td>The reference price</td>
+<td>At least 2 sources must agree within 0.5%; thin or wide books are excluded</td>
+</tr>
+<tr>
+<td>The agent operator</td>
+<td>Running the published code honestly and recording decisions</td>
+<td>The hash chain makes past entries tamper-evident; the policy hash makes rule changes visible</td>
+</tr>
+<tr>
+<td>Google Gemini</td>
+<td>Its confirm/skip judgement</td>
+<td>It can only veto a trade, never create, resize or redirect one; failures result in no trade</td>
+</tr>
+</tbody></table></div>
+<h2 id="known-issues"><a class="anchor" href="#known-issues" aria-label="Link to this section">#</a>Known issues</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Issue</th>
+<th>Impact</th>
+<th>Status</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>On-chain logging is best-effort.</strong> If recording fails, the agent still counts the trade.</td>
+<td>One paper trade (a WETH sale of $50.34 on 2 Dec 2026) is in the local record but not on-chain, after an RPC error.</td>
+<td>Open. Fix: retry, and don&#39;t count a fill until it&#39;s recorded.</td>
+</tr>
+<tr>
+<td><strong>Not every decision is recorded.</strong> Holds are never recorded; a repeated identical refusal is recorded at most every 30 minutes.</td>
+<td>The on-chain record isn&#39;t a complete history.</td>
+<td>By design, to limit transactions: each costs about 41,500 gas, and recording every decision would cost about 0.18 testnet HSK a day. Planned: periodic batch fingerprints.</td>
+</tr>
+<tr>
+<td><strong>Evidence isn&#39;t published.</strong></td>
+<td>No one else can check an <code>evidenceHash</code> against its inputs.</td>
+<td>Planned: publish the evidence and a verify page.</td>
+</tr>
+<tr>
+<td><strong><code>live</code> mode isn&#39;t implemented.</strong></td>
+<td>Setting <code>MODE=live</code> fails on the first trade.</td>
+<td>Planned.</td>
+</tr>
+<tr>
+<td><strong>Fork mode hasn&#39;t been run end to end.</strong></td>
+<td>The real swap path (approve → swap with minimum output) hasn&#39;t been exercised.</td>
+<td>Planned: fork demo.</td>
+</tr>
+<tr>
+<td><strong>Attack protection hasn&#39;t been demonstrated.</strong></td>
+<td>The bait, sudden-price-jump and sandwich protections are unit-tested but haven&#39;t faced a real or simulated attack.</td>
+<td>Planned: fork demo with a sandwich and a pump-bait.</td>
+</tr>
+<tr>
+<td><strong>Chat depends on the free AI tier.</strong></td>
+<td>The chat can be briefly unavailable; the agent skips trades while the AI is down.</td>
+<td>Accepted for the prototype.</td>
+</tr>
+<tr>
+<td><strong>The chat rate limit is per server instance.</strong></td>
+<td>The limit of 6 questions per minute is approximate.</td>
+<td>Accepted for the prototype.</td>
+</tr>
+<tr>
+<td><strong>Website functions run in the US region</strong> instead of Seoul.</td>
+<td>Slightly higher latency.</td>
+<td>Cosmetic; a hosting setting.</td>
+</tr>
+</tbody></table></div>
+<h2 id="limitations-by-design"><a class="anchor" href="#limitations-by-design" aria-label="Link to this section">#</a>Limitations by design</h2>
+<ul>
+<li><strong>No hedge.</strong> Sentinel trades only on HSKSwap. Selling above the exchange price isn&#39;t locked-in profit; it only pays off if the gap closes. Some gaps last for weeks, such as bridged WBTC trading above BTC, possibly because of bridge or withdrawal costs. &quot;Better than exchange price&quot; in the console is an estimate, and &quot;vs. just holding&quot; is the honest measure of results.</li>
+<li><strong>The stop-loss needs a trusted price.</strong> The stop-loss measures losses against the exchange reference price. If fewer than two exchanges can be trusted (common for HSK), it can&#39;t fire until a trusted price returns.</li>
+<li><strong>Small by design.</strong> Safe trade sizes in these pools are tens of dollars. Sentinel&#39;s value is mainly in the trades it refuses.</li>
+<li><strong>Heuristic thresholds.</strong> The checks are hand-set rules. They reduce manipulation risk; they don&#39;t eliminate it.</li>
+<li><strong>The record is self-reported.</strong> The agent writes its own log. The hash chain proves entries weren&#39;t changed afterwards; it can&#39;t prove that nothing was left out. For trades, an enforced vault could close this gap (planned). Refusals will always be self-reported.</li>
+<li><strong>Mixed networks.</strong> Decisions use HSK mainnet data but are recorded on HSK testnet.</li>
+</ul>
+<h2 id="handling-keys"><a class="anchor" href="#handling-keys" aria-label="Link to this section">#</a>Handling keys</h2>
+<ul>
+<li>Secrets live only in your local <code>.env</code>, which is ignored by git.</li>
+<li>Use a <strong>throwaway wallet</strong> for <code>DEPLOYER_PRIVATE_KEY</code>, holding only testnet HSK.</li>
+<li>Fork mode uses Anvil&#39;s well-known public test key. It only works against your local fork.</li>
+<li>The owner console binds to <code>127.0.0.1</code>. The public deployment includes only the read-only endpoints.</li>
+</ul>
+<h2 id="not-financial-advice"><a class="anchor" href="#not-financial-advice" aria-label="Link to this section">#</a>Not financial advice</h2>
+<p>Sentinel is a research prototype built for the HSK Chain Horizon Hackathon. Nothing it shows or says is financial advice.</p>
+
+      </article>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="pager-link prev" href="onchain-record.html"><span>Previous</span>On-chain record</a>
+        <span></span>
+      </nav>
+      <footer class="foot">
+        <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
+        <span>Unaudited prototype · not financial advice</span>
+      </footer>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <p class="nav-title">On this page</p><ul><li><a href="#what-is-verified">What is verified</a></li><li><a href="#trust-model">Trust model</a></li><li><a href="#known-issues">Known issues</a></li><li><a href="#limitations-by-design">Limitations by design</a></li><li><a href="#handling-keys">Handling keys</a></li><li><a href="#not-financial-advice">Not financial advice</a></li></ul>
+    </aside>
+  </div>
+  <script src="assets/docs.js?v=mx6sxo77"></script>
+</body>
+</html>
