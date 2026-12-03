@@ -62,6 +62,18 @@ head = keccak256(head, id, market, action, flags, amount, refPrice, price, evide
 - Only the configured agent can write; only the owner can change the agent, policy or pause it.
 - Foundry tests: [`contracts/test/SentinelLog.t.sol`](contracts/test/SentinelLog.t.sol) (8 passing).
 
+## Built on HSK Chain
+
+| What | HSK Chain component | Status |
+|---|---|---|
+| Market data | HSKSwap pools on HSK mainnet: spot price, built-in TWAP oracle, depth, Swap events | ✅ Live |
+| Trade quotes | HSKSwap **QuoterV2**, a real on-chain quote for every paper fill | ✅ Live |
+| Trade execution | HSKSwap **SwapRouter02** with a strict minimum output | ⚙️ Built; paper mode, no mainnet trades yet |
+| Decision record | **SentinelLog** on HSK testnet, hash-chained | ✅ Live |
+| Oracle monitoring | APRO and SUPRA feeds on HSK mainnet, checked for staleness | ✅ Live |
+| Integrity-check API | `GET /api/check?market=WBTC`: any bot asks "is this market honest right now?" | ✅ Live |
+| Agent payments | **HSP Agentic Payment** (MCP): QA access approved, connected, all 8 tools listed, HashKey Chain testnet supported (`npm run hsp:probe`) | 🔌 Connected; pay-per-check payment flow not executed yet |
+
 ## Talking to it
 
 - **Public dashboard** (Vercel): live verdicts for all three markets with every check and reason, the on-chain decision log, and a read-only chat — *"Why are you refusing WHSK?"*, *"Is the WBTC gap real?"*
@@ -129,7 +141,7 @@ Vercel: `npm run build:api` bundles `server/vercel/*` into `api/`; `public/` is 
 
 ## Roadmap
 
-- **Integrity-as-a-service:** expose the check as an API any trading agent can call before trading — paid per call via **HSP** (x402).
+- **Integrity-as-a-service:** the check is live at `/api/check`; next, charge per call through **HSP** (connected to HSP QA, payment flow next).
 - Per-pool thresholds learned from history.
 - A public feed of manipulation events on HSKSwap.
 - Enforce limits in a smart-contract vault (owner-signed mandate), not just in the agent.

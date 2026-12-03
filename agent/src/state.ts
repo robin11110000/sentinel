@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 /** Persistent agent state: holdings, cost basis, P&L, cooldowns, owner settings. */
@@ -35,6 +35,13 @@ export function loadState(init: () => AgentState): AgentState {
 export function saveState(s: AgentState) {
   mkdirSync(dirname(STATE_FILE), { recursive: true });
   writeFileSync(STATE_FILE, JSON.stringify(s, null, 2));
+}
+
+/** Move the current state and decision log aside (kept, not deleted) so a fresh run can start. */
+export function archiveRun(now = Date.now()): string {
+  const tag = new Date(now).toISOString().replace(/[:.]/g, '-');
+  for (const f of [STATE_FILE, DECISIONS_FILE]) if (existsSync(f)) renameSync(f, f.replace(/(\.jsonl?)$/, `.archived-${tag}$1`));
+  return tag;
 }
 
 export function appendDecision(record: unknown) {

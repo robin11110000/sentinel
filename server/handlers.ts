@@ -1,7 +1,7 @@
 // Request handlers shared by the Vercel serverless functions (public, read-only)
 // and the local agent server (which adds owner-only endpoints).
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createPublicClient, http, hexToString } from 'viem';
+import { createPublicClient, http, hexToString, keccak256, toHex } from 'viem';
 import { marketClient, hskTestnet } from '../agent/src/chain.js';
 import { MARKETS, readPool, referencePrice, readOracles } from '../agent/src/market.js';
 import { evaluate } from '../agent/src/integrity.js';
@@ -65,6 +65,54 @@ export async function liveSnapshot() {
 export async function snapshotHandler(_req: Req, res: Res) {
   try {
     sendJson(res, 200, await liveSnapshot(), 20);
+  } catch (e) {
+    sendJson(res, 502, { error: (e as Error).message.slice(0, 200) });
+  }
+}
+
+// ---------- Integrity check for one market (the API other agents call before trading) ----------
+// GET /api/check?market=WBTC/USDT   (also accepts WBTC, btc, WBTC-USDT)
+function findMarket(q: string | null) {
+  const k = (q ?? '').toUpperCase().replace(/[-_ ]/g, '/');
+  return MARKETS.find((m) => m.name === k || m.name.startsWith(`${k}/`) || m.asset === k || `W${m.asset}` === k);
+}
+
+export async function integrityCheck(market: (typeof MARKETS)[number]) {
+  const c = marketClient();
+  const pol = DEFAULT_POLICY;
+  const [pool, ref] = await Promise.all([
+    readPool(c, market.name, market.base, { swapLookbackBlocks: BigInt(pol.largeSwapLookbackBlocks) }),
+    referencePrice(market.asset),
+  ]);
+  const oracles = await readOracles(c, pool.timestamp);
+  const v = evaluate(pool, ref, oracles, pol);
+  const evidence = { market: market.name, block: String(pool.block), spot: pool.spot, twap: pool.twap, depth1pctUsd: pool.depth1pctUsd, recentSwaps: pool.recentSwaps.length, ref: ref.price, refSources: ref.usableCount };
+  // Market-integrity checks only. NO_EDGE is Sentinel's own "worth it for me" test, and
+  // non-blocking checks (e.g. ORACLE_STALE) are reported but never fail a market.
+  const integrity = v.checks.filter((ch) => ch.blocking && ch.name !== 'NO_EDGE');
+  return {
+    market: market.name,
+    at: Date.now(),
+    block: String(pool.block),
+    // safe = no sign of manipulation or bad pricing right now. It is not a prediction that a trade will profit.
+    safe: integrity.every((ch) => ch.passed),
+    failed: integrity.filter((ch) => !ch.passed).map((ch) => ({ check: ch.name, reason: ch.reason })),
+    checks: integrity.map((ch) => ({ check: ch.name, passed: ch.passed, reason: ch.reason })),
+    notes: v.checks.filter((ch) => !ch.blocking && !ch.passed).map((ch) => ({ check: ch.name, reason: ch.reason })),
+    sentinel: { wouldTrade: v.approved, summary: v.summary },
+    prices: { pool: pool.spot, reference: ref.price, gapPct: ref.price ? ((pool.spot - ref.price) / ref.price) * 100 : null },
+    evidenceHash: keccak256(toHex(JSON.stringify(evidence))),
+    policyHash: policyHash(pol),
+    evidence,
+  };
+}
+
+export async function checkHandler(req: Req, res: Res) {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const m = findMarket(url.searchParams.get('market'));
+  if (!m) return sendJson(res, 400, { error: 'Unknown market. Use one of: ' + MARKETS.map((x) => x.name).join(', ') });
+  try {
+    sendJson(res, 200, await integrityCheck(m), 15);
   } catch (e) {
     sendJson(res, 502, { error: (e as Error).message.slice(0, 200) });
   }

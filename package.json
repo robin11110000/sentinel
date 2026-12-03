@@ -13,7 +13,8 @@
     "once": "tsx agent/run.ts --once",
     "serve": "tsx agent/serve.ts",
     "build:api": "node scripts/build-api.mjs",
-    "build:docs": "node scripts/build-docs.mjs"
+    "build:docs": "node scripts/build-docs.mjs",
+    "hsp:probe": "node scripts/hsp-probe.mjs"
   },
   "license": "MIT",
   "dependencies": {

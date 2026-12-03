@@ -70,6 +70,41 @@ Live integrity verdicts for every market, computed from HSK mainnet and exchange
 
 ---
 
+## `GET /api/check`
+
+The integrity check for **one market**, for other trading bots to call before they trade. It answers "does this market look manipulated or badly priced right now?". It doesn't say whether a trade will profit.
+
+```
+GET /api/check?market=WBTC/USDT      (also accepts WBTC, btc, WBTC-USDT)
+```
+
+```jsonc
+{
+  "market": "WBTC/USDT",
+  "block": "30957012",
+  "safe": true,                       // every market-integrity check passed
+  "failed": [],                       // [{ "check": "TWAP_DEVIATION", "reason": "..." }] when not safe
+  "checks": [{ "check": "REF_UNRELIABLE", "passed": true, "reason": "..." }, ...],
+  "notes": [{ "check": "ORACLE_STALE", "reason": "..." }],   // reported, never blocking
+  "sentinel": { "wouldTrade": true, "summary": "APPROVED: SELL $50 of WBTC/USDT ..." },
+  "prices": { "pool": 61950.2, "reference": 60676.0, "gapPct": 2.1 },
+  "evidenceHash": "0x8736…",          // keccak256 of the evidence object below
+  "policyHash": "0xf6c7…",
+  "evidence": { "block": "...", "spot": ..., "twap": {...}, "depth1pctUsd": ..., "recentSwaps": 0, "ref": ..., "refSources": 5 }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `safe` | `true` when the exchanges agree, the price is stable, there are no bait swaps and the pool is deep enough |
+| `sentinel.wouldTrade` | Whether Sentinel itself would trade right now. This also needs the gap to be worth it after fees, so it can be `false` on a safe market |
+| `notes` | Problems that are reported but never block, such as stale on-chain oracles |
+| `evidenceHash` | Lets you prove later exactly which data the verdict was based on |
+
+Returns `400` for an unknown market and `502` if HSK mainnet or the exchanges can't be read. Responses are cached for 15 seconds.
+
+> Pay-per-check through HashKey's HSP is on the [roadmap](09-roadmap.md). Today this endpoint is free.
+
 ## `GET /api/history`
 
 The most recent on-chain decisions (up to 60) from `SentinelLog` on HSK testnet, newest first.

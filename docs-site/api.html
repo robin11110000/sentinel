@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx6u2uxk" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6xfqjb" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -128,6 +128,48 @@
 <li>Flag values are listed in <a href="onchain-record.html#flags">The on-chain record</a>.</li>
 </ul>
 <hr>
+<h2 id="get-apicheck"><a class="anchor" href="#get-apicheck" aria-label="Link to this section">#</a><code>GET /api/check</code></h2>
+<p>The integrity check for <strong>one market</strong>, for other trading bots to call before they trade. It answers &quot;does this market look manipulated or badly priced right now?&quot;. It doesn&#39;t say whether a trade will profit.</p>
+<pre><code>GET /api/check?market=WBTC/USDT      (also accepts WBTC, btc, WBTC-USDT)
+</code></pre>
+<pre><code class="language-jsonc">{
+  &quot;market&quot;: &quot;WBTC/USDT&quot;,
+  &quot;block&quot;: &quot;30957012&quot;,
+  &quot;safe&quot;: true,                       // every market-integrity check passed
+  &quot;failed&quot;: [],                       // [{ &quot;check&quot;: &quot;TWAP_DEVIATION&quot;, &quot;reason&quot;: &quot;...&quot; }] when not safe
+  &quot;checks&quot;: [{ &quot;check&quot;: &quot;REF_UNRELIABLE&quot;, &quot;passed&quot;: true, &quot;reason&quot;: &quot;...&quot; }, ...],
+  &quot;notes&quot;: [{ &quot;check&quot;: &quot;ORACLE_STALE&quot;, &quot;reason&quot;: &quot;...&quot; }],   // reported, never blocking
+  &quot;sentinel&quot;: { &quot;wouldTrade&quot;: true, &quot;summary&quot;: &quot;APPROVED: SELL $50 of WBTC/USDT ...&quot; },
+  &quot;prices&quot;: { &quot;pool&quot;: 61950.2, &quot;reference&quot;: 60676.0, &quot;gapPct&quot;: 2.1 },
+  &quot;evidenceHash&quot;: &quot;0x8736…&quot;,          // keccak256 of the evidence object below
+  &quot;policyHash&quot;: &quot;0xf6c7…&quot;,
+  &quot;evidence&quot;: { &quot;block&quot;: &quot;...&quot;, &quot;spot&quot;: ..., &quot;twap&quot;: {...}, &quot;depth1pctUsd&quot;: ..., &quot;recentSwaps&quot;: 0, &quot;ref&quot;: ..., &quot;refSources&quot;: 5 }
+}
+</code></pre>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead><tbody><tr>
+<td><code>safe</code></td>
+<td><code>true</code> when the exchanges agree, the price is stable, there are no bait swaps and the pool is deep enough</td>
+</tr>
+<tr>
+<td><code>sentinel.wouldTrade</code></td>
+<td>Whether Sentinel itself would trade right now. This also needs the gap to be worth it after fees, so it can be <code>false</code> on a safe market</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>Problems that are reported but never block, such as stale on-chain oracles</td>
+</tr>
+<tr>
+<td><code>evidenceHash</code></td>
+<td>Lets you prove later exactly which data the verdict was based on</td>
+</tr>
+</tbody></table></div>
+<p>Returns <code>400</code> for an unknown market and <code>502</code> if HSK mainnet or the exchanges can&#39;t be read. Responses are cached for 15 seconds.</p>
+<blockquote class="callout"><p>Pay-per-check through HashKey&#39;s HSP is on the <a href="roadmap.html">roadmap</a>. Today this endpoint is free.</p>
+</blockquote>
 <h2 id="get-apihistory"><a class="anchor" href="#get-apihistory" aria-label="Link to this section">#</a><code>GET /api/history</code></h2>
 <p>The most recent on-chain decisions (up to 60) from <code>SentinelLog</code> on HSK testnet, newest first.</p>
 <pre><code class="language-jsonc">{
@@ -206,9 +248,9 @@ Content-Type: application/json
       </footer>
     </main>
     <aside class="toc" aria-label="On this page">
-      <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
+      <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apicheck">GET /api/check</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx6u2uxk"></script>
+  <script src="assets/docs.js?v=mx6xfqjb"></script>
 </body>
 </html>

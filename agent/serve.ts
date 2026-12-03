@@ -10,7 +10,7 @@ import { config } from './src/config.js';
 import { Sentinel } from './src/agent.js';
 import { policyHash } from './src/policy.js';
 import { setOnchainPolicy } from './src/onchainLog.js';
-import { snapshotHandler, historyHandler, publicChatHandler, sendJson } from '../server/handlers.js';
+import { snapshotHandler, historyHandler, publicChatHandler, checkHandler, sendJson } from '../server/handlers.js';
 import { ownerChatHandler, ownerStateHandler } from '../server/owner.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -45,11 +45,27 @@ createServer(async (req, res) => {
   if (p === '/api/snapshot') return snapshotHandler(req, res);
   if (p === '/api/history') return historyHandler(req, res);
   if (p === '/api/chat') return publicChatHandler(req, res);
+  if (p === '/api/check') return checkHandler(req, res);
   if (p === '/api/owner/state') return ownerStateHandler(agent, req, res);
   if (p === '/api/owner/chat' && req.method === 'POST') return ownerChatHandler(agent, req, res);
   if (p === '/api/owner/run' && req.method === 'POST') {
     await tick();
     return sendJson(res, 200, { ok: true });
+  }
+  if (p === '/api/owner/reset' && req.method === 'POST') {
+    // Custom header = browsers must preflight it, which this server never approves → other sites can't trigger a reset.
+    if (req.headers['x-sentinel-owner'] !== '1') return sendJson(res, 403, { error: 'forbidden' });
+    if (running) return sendJson(res, 409, { error: 'A cycle is running — try again in a few seconds.' });
+    running = true;
+    try {
+      const r = await agent.resetPaper();
+      console.log(`[${new Date().toLocaleTimeString()}] paper portfolio reset (archived ${r.archived})`);
+      return sendJson(res, 200, { ok: true, ...r });
+    } catch (e) {
+      return sendJson(res, 400, { error: (e as Error).message });
+    } finally {
+      running = false;
+    }
   }
   const file = normalize(join(PUBLIC, p === '/' ? 'index.html' : p));
   if (!file.startsWith(PUBLIC)) return sendJson(res, 403, { error: 'forbidden' });

@@ -395,6 +395,7 @@ function renderOwner() {
   const mb = $('#mode-badge');
   mb.textContent = p.paused ? `${st.mode} · paused` : `${st.mode} mode`;
   mb.className = `badge${p.paused ? ' paused' : ''}`;
+  $('#reset-paper').hidden = st.mode !== 'paper';
   const kpi = (label, value, cls, hint) =>
     el('div', { class: 'kpi' }, el('span', { class: 'kpi-label', text: label }), el('span', { class: `kpi-value ${cls || ''}`, text: value }), hint ? el('span', { class: 'kpi-hint', text: hint }) : null);
   $('#pf-kpis').replaceChildren(
@@ -445,6 +446,34 @@ $('#run-now').addEventListener('click', async (e) => {
   } finally {
     b.disabled = false;
     b.textContent = 'Run a cycle now';
+  }
+});
+
+function addMsg(log, cls, text) { log.append(el('div', { class: `msg ${cls}`, text })); log.scrollTop = log.scrollHeight; }
+// Reset paper portfolio — two clicks (no browser dialog), paper mode only.
+const resetBtn = $('#reset-paper');
+let resetArmed = 0;
+resetBtn.addEventListener('click', async () => {
+  if (Date.now() > resetArmed) {
+    resetArmed = Date.now() + 4000;
+    resetBtn.textContent = 'Click again to reset';
+    resetBtn.classList.add('armed');
+    setTimeout(() => { if (Date.now() > resetArmed) { resetBtn.textContent = 'Reset paper portfolio'; resetBtn.classList.remove('armed'); } }, 4100);
+    return;
+  }
+  resetArmed = 0;
+  resetBtn.disabled = true;
+  resetBtn.textContent = 'Resetting…';
+  try {
+    await getJson('/api/owner/reset', { method: 'POST', headers: { 'x-sentinel-owner': '1' } });
+    addMsg($('#owner-log'), 'bot', 'Paper portfolio reset: $300 USDT plus $100 of each asset at today\'s prices. Your limits are unchanged. The old run is archived in data/.');
+    await loadOwner();
+  } catch (e) {
+    addMsg($('#owner-log'), 'bot err', `Reset failed: ${e.message}`);
+  } finally {
+    resetBtn.disabled = false;
+    resetBtn.textContent = 'Reset paper portfolio';
+    resetBtn.classList.remove('armed');
   }
 });
 

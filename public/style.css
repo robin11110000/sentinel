@@ -104,6 +104,9 @@ p { margin: 0; }
 .btn-primary:hover { background: #8decff; }
 .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--line-2); }
 .btn-secondary:hover { background: var(--panel-3); }
+.btn-ghost { background: transparent; color: var(--text-2); border-color: var(--line-2); }
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+.btn-ghost.armed { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
 .btn-sm { padding: 8px 13px; font-size: 0.84rem; }
 .btn-icon { padding: 10px 12px; }
 .icon-btn { background: transparent; border: 0; color: var(--muted); padding: 6px; border-radius: 8px; cursor: pointer; }

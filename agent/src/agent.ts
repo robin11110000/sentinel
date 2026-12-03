@@ -6,7 +6,7 @@ import { checkRisk, stopLossCheck, effectivePolicy } from './risk.js';
 import { review, type AiReview } from './ai.js';
 import { quote, swap, type Quote } from './executor.js';
 import { logDecision, evidenceHash, ACTIONS, ACTION_NAMES } from './onchainLog.js';
-import { loadState, saveState, appendDecision, rollDay, type AgentState } from './state.js';
+import { loadState, saveState, appendDecision, rollDay, archiveRun, type AgentState } from './state.js';
 import { config } from './config.js';
 
 export interface DecisionRecord {
@@ -64,14 +64,32 @@ export class Sentinel {
 
   constructor(private pc: PublicClient, private wc?: WalletClient) {}
 
-  async init() {
+  private async startPrices() {
     const refs: Record<string, number> = {};
     for (const m of MARKETS) {
       const r = await referencePrice(m.asset);
       const p = await readPool(this.pc, m.name, m.base, { swapLookbackBlocks: 1n });
       refs[m.name] = r.price ?? p.spot;
     }
+    return refs;
+  }
+
+  async init() {
+    const refs = await this.startPrices();
     this.state = loadState(() => initialState(refs));
+  }
+
+  /** Paper mode only: start a fresh paper portfolio at today's prices. Owner settings are kept;
+   *  the previous state and decision log are archived, not deleted. */
+  async resetPaper() {
+    if (config.mode !== 'paper') throw new Error('reset is only available in paper mode');
+    const refs = await this.startPrices();
+    const { overrides, paused } = this.state;
+    const archived = archiveRun();
+    this.state = { ...initialState(refs), overrides, paused };
+    saveState(this.state);
+    this.latest.clear();
+    return { archived };
   }
 
   get effective() {
