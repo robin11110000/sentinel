@@ -5,22 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The on-chain record · Sentinel Docs</title>
   <meta name="description" content="The market data behind the decisions comes from HSK Chain mainnet. The record lives on testnet for this prototype." />
-  <meta name="theme-color" content="#0a0d12" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z' fill='%232dd4a4'/></svg>" />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx6sxo77" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx6u2uxk" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
+  <div class="backdrop" aria-hidden="true"><div class="grid"></div><canvas id="sonar"></canvas></div>
   <header class="topbar">
     <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <a class="brand" href="index.html">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5z"/><path class="tick" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-      <span>Sentinel</span><span class="brand-docs">Docs</span>
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-sweep" d="M16 3a13 13 0 0 1 13 13"/><path class="mark-ring" d="M24.5 16A8.5 8.5 0 1 1 16 7.5"/><circle class="mark-core" cx="16" cy="16" r="3.4"/></svg>
+      <span class="wordmark">sentinel</span><span class="brand-docs">docs</span>
     </a>
     <div class="topbar-right">
       <span class="version">v0.1 · prototype</span>
@@ -40,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html" aria-current="page">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html" aria-current="page">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -270,6 +271,6 @@ headₙ = keccak256(abi.encode(headₙ₋₁, id, market, action, flags, amountI
       <p class="nav-title">On this page</p><ul><li><a href="#deployment">Deployment</a></li><li><a href="#interface">Interface</a></li><li><a href="#fields">Fields</a></li><li><a href="#the-hash-chain">The hash chain</a></li><li><a href="#how-to-verify-the-record-yourself">How to verify the record yourself</a></li><li><a href="#the-risk-policy-hash">The risk policy hash</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx6sxo77"></script>
+  <script src="assets/docs.js?v=mx6u2uxk"></script>
 </body>
 </html>

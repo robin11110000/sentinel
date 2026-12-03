@@ -16,6 +16,7 @@ Sentinel is an AI trading agent for **HSKSwap** on **HSK Chain**. Every trade it
 | 6 | [Public API](06-api.md) | read live verdicts and the decision record from your own code |
 | 7 | [The on-chain record](07-onchain-record.md) | verify Sentinel's decisions independently |
 | 8 | [Security, trust and limitations](08-security-and-limitations.md) | know what Sentinel does *not* guarantee, and its known issues |
+| 9 | [Roadmap](09-roadmap.md) | see what's built, what's next, and where it's going |
 
 ## Status labels used in these docs
 

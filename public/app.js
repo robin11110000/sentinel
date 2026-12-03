@@ -102,7 +102,7 @@ async function getJson(url, opts) {
 const S = { snap: null, snapAt: 0, hist: null, owner: null, isOwner: false, filter: 'all', market: '' };
 
 // ---------- router ----------
-const VIEWS = ['live', 'record', 'how', 'console'];
+const VIEWS = ['live', 'record', 'how', 'roadmap', 'console'];
 function route() {
   let v = location.hash.replace('#', '') || 'live';
   if (!VIEWS.includes(v) || (v === 'console' && !S.isOwner)) v = 'live';
@@ -165,7 +165,7 @@ function marketCard(m, policy) {
   const h = marketHeadline(m);
   const [base] = m.market.split('/');
   const byName = Object.fromEntries(m.verdict.checks.map((c) => [c.name, c]));
-  return el('article', { class: 'card market' },
+  return el('article', { class: `panel market is-${st.kind}` },
     el('div', { class: 'm-top' },
       el('div', { class: 'pair' },
         el('div', { class: 'tokens', 'aria-hidden': 'true' },
@@ -212,6 +212,7 @@ async function loadSnapshot() {
   try {
     S.snap = await getJson('/api/snapshot');
     S.snapAt = Date.now();
+    sonarPulse();
     renderSnapshot();
     tickLive();
   } catch (e) {
@@ -257,10 +258,10 @@ function renderHistory() {
   $('#feed-preview').replaceChildren(...(ds.length ? ds.slice(0, 5).map(feedItem) : [el('div', { class: 'empty', text: 'No decisions recorded yet.' })]));
 
   $('#chain-meta').replaceChildren(
-    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Entries' }), el('span', { class: 'kpi-value', text: Number(h.count).toLocaleString() })),
-    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Chain head (latest hash)' }), el('span', { class: 'mono', title: h.head, text: short(h.head, 10, 8) })),
-    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Active risk policy (hash)' }), el('span', { class: 'mono', title: h.policyHash, text: short(h.policyHash, 10, 8) })),
-    el('div', { class: 'card stat-card' }, el('span', { class: 'kpi-label', text: 'Contract' }), el('a', { class: 'mono', href: h.explorer, target: '_blank', rel: 'noopener', text: `${short(h.contract, 8, 6)} ↗` })));
+    el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Entries' }), el('span', { class: 'kpi-value', text: Number(h.count).toLocaleString() })),
+    el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Chain head (latest hash)' }), el('span', { class: 'mono', title: h.head, text: short(h.head, 10, 8) })),
+    el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Active risk policy (hash)' }), el('span', { class: 'mono', title: h.policyHash, text: short(h.policyHash, 10, 8) })),
+    el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Contract' }), el('a', { class: 'mono', href: h.explorer, target: '_blank', rel: 'noopener', text: `${short(h.contract, 8, 6)} ↗` })));
   renderFullFeed();
 }
 function renderFullFeed() {
@@ -457,3 +458,65 @@ loadOwner().then(() => {
 setInterval(loadSnapshot, 30000);
 setInterval(loadHistory, 60000);
 setInterval(tickLive, 1000);
+
+/* ---------- Sonar backdrop ----------
+   Slow rings ripple out from behind the hero; each fresh market read sends a brighter pulse.
+   Pauses when the tab is hidden; static when the user prefers reduced motion. */
+const sonar = (() => {
+  const cv = document.getElementById('sonar');
+  if (!cv) return { pulse() {} };
+  const ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, dpr = 1, rings = [], last = 0, nextAmbient = 0, raf = 0;
+  const origin = () => (w > 1080 ? [w * 0.74, 190] : [w * 0.8, 150]);
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (still) drawStatic();
+  }
+  function drawStatic() {
+    ctx.clearRect(0, 0, w, h);
+    const [x, y] = origin();
+    for (let r = 80; r < Math.max(w, h); r += 110) ring(x, y, r, 0.07, 1);
+  }
+  function ring(x, y, r, a, lw) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(106,227,255,${a})`; ctx.lineWidth = lw; ctx.stroke();
+  }
+  function frame(t) {
+    const dt = Math.min(64, t - (last || t)); last = t;
+    if (t > nextAmbient) { rings.push({ r: 0, a: 0.22, v: 0.05, lw: 1 }); nextAmbient = t + 2800; }
+    ctx.clearRect(0, 0, w, h);
+    const [x, y] = origin();
+    const max = Math.hypot(w, h);
+    // faint fixed range rings + sweeping beam
+    for (let r = 120; r < 620; r += 120) ring(x, y, r, 0.05, 1);
+    // radar sweep: a soft wedge that fades outward, with a faint leading edge
+    const ang = (t / 8000) * Math.PI * 2;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 560);
+    g.addColorStop(0, 'rgba(106,227,255,0.07)'); g.addColorStop(1, 'rgba(106,227,255,0)');
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 560, ang - 0.45, ang); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * 560, y + Math.sin(ang) * 560);
+    const lg = ctx.createLinearGradient(x, y, x + Math.cos(ang) * 560, y + Math.sin(ang) * 560);
+    lg.addColorStop(0, 'rgba(106,227,255,0.35)'); lg.addColorStop(1, 'rgba(106,227,255,0)');
+    ctx.strokeStyle = lg; ctx.lineWidth = 1; ctx.stroke();
+    rings = rings.filter((k) => {
+      k.r += k.v * dt;
+      const fade = k.a * (1 - k.r / (max * 0.75));
+      if (fade <= 0) return false;
+      ring(x, y, k.r, fade, k.lw);
+      return true;
+    });
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = 'rgba(106,227,255,0.8)'; ctx.fill();
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!still && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  size(); start();
+  return { pulse() { if (!still) rings.push({ r: 0, a: 0.45, v: 0.09, lw: 1.6 }, { r: -40, a: 0.25, v: 0.09, lw: 1 }); } };
+})();
+function sonarPulse() { sonar.pulse(); }
