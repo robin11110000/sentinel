@@ -139,7 +139,7 @@ Not built yet. Listed so it's clear what is and isn't offered.
 
 | Service | What it would do |
 |---|---|
-| **Integrity check as a service** | Let any trading agent ask Sentinel "is this market safe to trade right now?" before it trades, paid per call through HashKey's HSP payments. |
+| **Integrity check as a service** | Let any trading agent ask Sentinel "is this market safe to trade right now?" before it trades, paid per call through HashKey's HSP payments. **Partly live:** the free check is at `/api/check`, and the HSP MCP connection works; the payment step is next. |
 | **Published evidence and a verify tool** | Publish the full evidence behind each on-chain fingerprint, with a page that recomputes it, so anyone can check a decision's inputs. |
 | **Complete decision coverage** | Record a periodic fingerprint covering every decision, including holds, at the cost of one transaction per batch. |
 | **Mainnet record and live trading** | Deploy `SentinelLog` to HSK mainnet and wire up mainnet execution. |

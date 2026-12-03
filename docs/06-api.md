@@ -103,7 +103,7 @@ GET /api/check?market=WBTC/USDT      (also accepts WBTC, btc, WBTC-USDT)
 
 Returns `400` for an unknown market and `502` if HSK mainnet or the exchanges can't be read. Responses are cached for 15 seconds.
 
-> Pay-per-check through HashKey's HSP is on the [roadmap](09-roadmap.md). Today this endpoint is free.
+> Today this endpoint is free. Sentinel is already **connected to HashKey's HSP Agentic Payment** MCP server (QA access approved, all 8 tools listed, HashKey Chain testnet supported; check with `npm run hsp:probe`). Charging per call through HSP is the next step on the [roadmap](09-roadmap.md); no payment has been executed yet.
 
 ## `GET /api/history`
 

@@ -4,6 +4,8 @@ Sentinel is an AI trading agent for **HSKSwap** on **HSK Chain**. Every trade it
 
 **Version:** 0.1 (hackathon prototype) · **Live site:** https://sentinel-alpha-pink.vercel.app · **Source:** https://github.com/robin11110000/sentinel
 
+**Demo video:** https://youtu.be/8ryecU-BSEE · **For judges:** the [GitHub README](https://github.com/robin11110000/sentinel#for-judges-test-it-in-5-minutes) has a 5-minute test guide.
+
 ## Contents
 
 | # | Document | Read it if you want to… |

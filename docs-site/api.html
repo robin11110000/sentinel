@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx6xfqjb" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx70pl78" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -168,7 +168,7 @@
 </tr>
 </tbody></table></div>
 <p>Returns <code>400</code> for an unknown market and <code>502</code> if HSK mainnet or the exchanges can&#39;t be read. Responses are cached for 15 seconds.</p>
-<blockquote class="callout"><p>Pay-per-check through HashKey&#39;s HSP is on the <a href="roadmap.html">roadmap</a>. Today this endpoint is free.</p>
+<blockquote class="callout"><p>Today this endpoint is free. Sentinel is already <strong>connected to HashKey&#39;s HSP Agentic Payment</strong> MCP server (QA access approved, all 8 tools listed, HashKey Chain testnet supported; check with <code>npm run hsp:probe</code>). Charging per call through HSP is the next step on the <a href="roadmap.html">roadmap</a>; no payment has been executed yet.</p>
 </blockquote>
 <h2 id="get-apihistory"><a class="anchor" href="#get-apihistory" aria-label="Link to this section">#</a><code>GET /api/history</code></h2>
 <p>The most recent on-chain decisions (up to 60) from <code>SentinelLog</code> on HSK testnet, newest first.</p>
@@ -251,6 +251,6 @@ Content-Type: application/json
       <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apicheck">GET /api/check</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx6xfqjb"></script>
+  <script src="assets/docs.js?v=mx70pl78"></script>
 </body>
 </html>
