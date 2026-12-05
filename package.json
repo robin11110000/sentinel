@@ -14,7 +14,8 @@
     "serve": "tsx agent/serve.ts",
     "build:api": "node scripts/build-api.mjs",
     "build:docs": "node scripts/build-docs.mjs",
-    "hsp:probe": "node scripts/hsp-probe.mjs"
+    "hsp:probe": "node scripts/hsp-probe.mjs",
+    "deploy:mainnet": "tsx scripts/deploy-log.ts"
   },
   "license": "MIT",
   "dependencies": {

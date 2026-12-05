@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Public API · Sentinel Docs</title>
-  <meta name="description" content="Base URL: https://sentinel-alpha-pink.vercel.app" />
+  <meta name="description" content="Base URL: https://sentinel-alpha-pink.vercel.app" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx70pl78" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -170,6 +170,43 @@
 <p>Returns <code>400</code> for an unknown market and <code>502</code> if HSK mainnet or the exchanges can&#39;t be read. Responses are cached for 15 seconds.</p>
 <blockquote class="callout"><p>Today this endpoint is free. Sentinel is already <strong>connected to HashKey&#39;s HSP Agentic Payment</strong> MCP server (QA access approved, all 8 tools listed, HashKey Chain testnet supported; check with <code>npm run hsp:probe</code>). Charging per call through HSP is the next step on the <a href="roadmap.html">roadmap</a>; no payment has been executed yet.</p>
 </blockquote>
+<h2 id="get-apistress"><a class="anchor" href="#get-apistress" aria-label="Link to this section">#</a><code>GET /api/stress</code></h2>
+<p>&quot;Try to bait Sentinel.&quot; Applies classic manipulation attacks to the <strong>live</strong> market state and runs each through the real integrity engine (<code>evaluate()</code> in <code>agent/src/integrity.ts</code>). Nothing is sent on-chain. This powers the <strong>Bait it</strong> tab.</p>
+<pre><code>GET /api/stress?market=WBTC     (WHSK, WETH, WBTC; default WETH)
+</code></pre>
+<p>Scenarios, each starting from a calm copy of the live pool (pool at the exchange reference, settled TWAP, no big swaps):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>id</th>
+<th>Attack</th>
+<th>Usually caught by</th>
+</tr>
+</thead><tbody><tr>
+<td><code>genuine</code></td>
+<td><strong>Control</strong>: a 1.5% gap that has settled</td>
+<td>— Sentinel trades</td>
+</tr>
+<tr>
+<td><code>pump</code> / <code>dump</code></td>
+<td>One swap of 3× the pool&#39;s 1% depth moves the price 3%</td>
+<td><code>TWAP_DEVIATION</code>, <code>LARGE_SWAP</code></td>
+</tr>
+<tr>
+<td><code>fakeref</code></td>
+<td>One exchange prints 4% above the rest</td>
+<td><code>REF_UNRELIABLE</code></td>
+</tr>
+<tr>
+<td><code>stale</code></td>
+<td>A bot prices from HSK Chain&#39;s on-chain oracle (real reading, often hours old)</td>
+<td>Sentinel ignores oracles: no gap vs exchanges</td>
+</tr>
+<tr>
+<td><code>thin</code></td>
+<td>Liquidity pulled until $8 moves the price 1%</td>
+<td><code>DEPTH</code></td>
+</tr>
+</tbody></table></div>
+<p>Each scenario returns <code>naiveBot</code> (<code>trades</code>, <code>gapPct</code>, <code>says</code>) for a bot that trades any gap above the pool fee, and <code>sentinel</code> (<code>trades</code>, <code>caughtBy[]</code> with reasons, <code>size</code> when it trades). <code>stale</code> appears only for markets with an on-chain oracle (WHSK, WBTC).</p>
 <h2 id="get-apihistory"><a class="anchor" href="#get-apihistory" aria-label="Link to this section">#</a><code>GET /api/history</code></h2>
 <p>The most recent on-chain decisions (up to 60) from <code>SentinelLog</code> on HSK testnet, newest first.</p>
 <pre><code class="language-jsonc">{
@@ -248,9 +285,9 @@ Content-Type: application/json
       </footer>
     </main>
     <aside class="toc" aria-label="On this page">
-      <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apicheck">GET /api/check</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
+      <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apicheck">GET /api/check</a></li><li><a href="#get-apistress">GET /api/stress</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx70pl78"></script>
+  <script src="assets/docs.js?v=mx9wvpph"></script>
 </body>
 </html>

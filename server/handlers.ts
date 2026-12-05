@@ -2,11 +2,11 @@
 // and the local agent server (which adds owner-only endpoints).
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createPublicClient, http, hexToString, keccak256, toHex } from 'viem';
-import { marketClient, hskTestnet } from '../agent/src/chain.js';
+import { marketClient } from '../agent/src/chain.js';
 import { MARKETS, readPool, referencePrice, readOracles } from '../agent/src/market.js';
 import { evaluate } from '../agent/src/integrity.js';
 import { DEFAULT_POLICY, policyHash } from '../agent/src/policy.js';
-import { decisionEvent, logAddress, LOG_DEPLOY_BLOCK, ACTION_NAMES, sentinelLogAbi } from '../agent/src/onchainLog.js';
+import { decisionEvent, logNet, ACTION_NAMES, sentinelLogAbi } from '../agent/src/onchainLog.js';
 import { generate } from '../agent/src/llm.js';
 
 export type Req = IncomingMessage & { body?: any };
@@ -118,9 +118,12 @@ export async function checkHandler(req: Req, res: Res) {
   }
 }
 
-// ---------- On-chain decision history (SentinelLog on HSK testnet) ----------
+// ---------- On-chain decision history (SentinelLog; network from logNet()) ----------
 export async function onchainHistory(limit = 60) {
-  const c = createPublicClient({ chain: hskTestnet, transport: http(undefined, { timeout: 15_000 }) });
+  const net = logNet();
+  const LOG_DEPLOY_BLOCK = net.deployBlock;
+  const logAddress = () => net.address;
+  const c = createPublicClient({ chain: net.chain, transport: http(undefined, { timeout: 15_000 }) });
   const latest = await c.getBlockNumber();
   const logs: any[] = [];
   const CHUNK = 5000n;
@@ -141,8 +144,11 @@ export async function onchainHistory(limit = 60) {
     [...new Set(recent.map((l) => l.blockNumber as bigint))].map(async (b) => blocks.set(b, Number((await c.getBlock({ blockNumber: b })).timestamp))),
   );
   return {
+    network: net.label,
+    chainId: net.chain.id,
     contract: logAddress(),
-    explorer: `https://testnet-explorer.hsk.xyz/address/${logAddress()}`,
+    explorerBase: net.explorer,
+    explorer: `${net.explorer}/address/${logAddress()}`,
     count,
     head,
     policyHash: pHash,

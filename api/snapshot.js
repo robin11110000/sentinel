@@ -13400,6 +13400,34 @@ var sentinelLogAbi = parseAbi([
 var decisionEvent = parseAbiItem(
   "event Decision(uint256 indexed id,bytes32 indexed market,uint8 action,uint32 flags,int256 amountIn,uint256 refPriceE8,uint256 poolPriceE8,bytes32 evidenceHash,bytes32 newHead)"
 );
+var LOG_NETWORKS = {
+  testnet: {
+    label: "HSK testnet",
+    chain: hskTestnet,
+    address: "0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09",
+    deployBlock: 36531854n,
+    explorer: "https://testnet-explorer.hsk.xyz"
+  },
+  mainnet: {
+    label: "HSK mainnet",
+    chain: hskMainnet,
+    address: "",
+    // MAINNET_LOG_ADDRESS
+    deployBlock: 0n,
+    // MAINNET_LOG_BLOCK
+    explorer: "https://hashkey.blockscout.com"
+  }
+};
+var DEFAULT_LOG_NETWORK = "testnet";
+function logNet() {
+  const want = (process.env.LOG_NETWORK ?? "").trim();
+  const override = (n2) => (process.env[n2 === "mainnet" ? "SENTINEL_LOG_ADDRESS_MAINNET" : "SENTINEL_LOG_ADDRESS"] ?? "").trim();
+  let name = want in LOG_NETWORKS ? want : DEFAULT_LOG_NETWORK;
+  if (!LOG_NETWORKS[name].address && !override(name)) name = "testnet";
+  const n = LOG_NETWORKS[name];
+  return { name, ...n, address: override(name) || n.address };
+}
+var LOG_DEPLOY_BLOCK = logNet().deployBlock;
 
 // server/handlers.ts
 function sendJson(res, status, data, cacheSec = 0) {

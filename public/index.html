@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=7" />
+  <link rel="stylesheet" href="/style.css?v=8" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -35,6 +35,7 @@
       </a>
       <nav class="tabs" aria-label="Sections">
         <a href="#live" data-view="live">Live</a>
+        <a href="#bait" data-view="bait">Bait it</a>
         <a href="#record" data-view="record">Record</a>
         <a href="#how" data-view="how">How it works</a>
         <a href="#roadmap" data-view="roadmap">Roadmap</a>
@@ -59,6 +60,7 @@
           <p class="eyebrow"><span class="eyebrow-dot"></span>Watching HSKSwap on HSK Chain</p>
           <h1 id="live-title">Trades when the market is honest.<br /><span class="muted-h">Refuses when it isn't.</span></h1>
           <p class="lede">An AI trading agent whose every trade must pass integrity checks the AI can't override — with every trade and refusal recorded on HSK Chain.</p>
+          <div class="hero-cta"><a class="btn btn-primary" href="#bait">Try to bait it <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#record">See the on-chain record</a></div>
         </div>
         <div class="kpis strip" id="kpis">
           <div class="kpi"><span class="kpi-label">Decisions</span><span class="kpi-value skel-text">—</span></div>
@@ -93,6 +95,27 @@
       <div class="panel feed" id="feed-preview"><div class="empty">Loading…</div></div>
     </section>
 
+
+    <!-- BAIT -->
+    <section class="view" id="view-bait" aria-labelledby="bait-title" hidden>
+      <div class="page-head">
+        <p class="kicker">Try to bait Sentinel</p>
+        <h1 id="bait-title">Try to fool it. Watch it refuse.</h1>
+        <p class="lede">Each classic manipulation is applied to the <strong>live</strong> HSKSwap market and run through Sentinel’s real integrity engine — the same code the agent trades with. A naive bot that chases price gaps falls for every one.</p>
+      </div>
+      <div class="toolbar">
+        <div class="segmented" role="tablist" aria-label="Market" id="bait-market">
+          <button role="tab" aria-selected="false" data-market="WHSK/USDT">WHSK/USDT</button>
+          <button role="tab" aria-selected="false" data-market="WETH/USDT">WETH/USDT</button>
+          <button role="tab" aria-selected="true" data-market="WBTC/USDT">WBTC/USDT</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="bait-run">Run again</button>
+      </div>
+      <div class="bait-score strip" id="bait-score"></div>
+      <div class="bait-grid" id="bait-grid"><div class="panel bait-card skeleton"></div><div class="panel bait-card skeleton"></div><div class="panel bait-card skeleton"></div></div>
+      <p class="footnote" id="bait-foot">Nothing is sent on-chain. Each scenario starts from the live pool and exchange prices at the block shown, then applies the attack. API: <code>GET /api/stress?market=WBTC</code></p>
+    </section>
+
     <!-- RECORD -->
     <section class="view" id="view-record" aria-labelledby="record-title" hidden>
       <div class="page-head">
@@ -121,7 +144,7 @@
         </label>
       </div>
       <div class="panel feed" id="feed-full"><div class="empty">Loading…</div></div>
-      <p class="footnote">Not recorded: “no opportunity” holds, and repeats of the same refusal within 30 minutes. Each entry stores a fingerprint of the full evidence. Prices are pool price and exchange reference at decision time. Contract on HSK testnet; market data from HSK mainnet.</p>
+      <p class="footnote">Not recorded: “no opportunity” holds, and repeats of the same refusal within 30 minutes. Each entry stores a fingerprint of the full evidence. Prices are pool price and exchange reference at decision time. Contract on <span id="log-net">HSK testnet</span>; market data from HSK mainnet.</p>
     </section>
 
     <!-- HOW -->
@@ -326,6 +349,6 @@
     </form>
   </aside>
 
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=8"></script>
 </body>
 </html>

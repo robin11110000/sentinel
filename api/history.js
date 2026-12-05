@@ -13111,8 +13111,34 @@ var decisionEvent = parseAbiItem(
   "event Decision(uint256 indexed id,bytes32 indexed market,uint8 action,uint32 flags,int256 amountIn,uint256 refPriceE8,uint256 poolPriceE8,bytes32 evidenceHash,bytes32 newHead)"
 );
 var ACTION_NAMES = ["REFUSE", "BUY", "SELL", "HOLD", "STOP"];
-var LOG_DEPLOY_BLOCK = 36531854n;
-var logAddress = () => process.env.SENTINEL_LOG_ADDRESS || "0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09";
+var LOG_NETWORKS = {
+  testnet: {
+    label: "HSK testnet",
+    chain: hskTestnet,
+    address: "0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09",
+    deployBlock: 36531854n,
+    explorer: "https://testnet-explorer.hsk.xyz"
+  },
+  mainnet: {
+    label: "HSK mainnet",
+    chain: hskMainnet,
+    address: "",
+    // MAINNET_LOG_ADDRESS
+    deployBlock: 0n,
+    // MAINNET_LOG_BLOCK
+    explorer: "https://hashkey.blockscout.com"
+  }
+};
+var DEFAULT_LOG_NETWORK = "testnet";
+function logNet() {
+  const want = (process.env.LOG_NETWORK ?? "").trim();
+  const override = (n2) => (process.env[n2 === "mainnet" ? "SENTINEL_LOG_ADDRESS_MAINNET" : "SENTINEL_LOG_ADDRESS"] ?? "").trim();
+  let name = want in LOG_NETWORKS ? want : DEFAULT_LOG_NETWORK;
+  if (!LOG_NETWORKS[name].address && !override(name)) name = "testnet";
+  const n = LOG_NETWORKS[name];
+  return { name, ...n, address: override(name) || n.address };
+}
+var LOG_DEPLOY_BLOCK = logNet().deployBlock;
 
 // server/handlers.ts
 function sendJson(res, status, data, cacheSec = 0) {
@@ -13122,15 +13148,18 @@ function sendJson(res, status, data, cacheSec = 0) {
   res.end(JSON.stringify(data, (_, v) => typeof v === "bigint" ? v.toString() : v));
 }
 async function onchainHistory(limit = 60) {
-  const c = createPublicClient({ chain: hskTestnet, transport: http(void 0, { timeout: 15e3 }) });
+  const net = logNet();
+  const LOG_DEPLOY_BLOCK2 = net.deployBlock;
+  const logAddress = () => net.address;
+  const c = createPublicClient({ chain: net.chain, transport: http(void 0, { timeout: 15e3 }) });
   const latest = await c.getBlockNumber();
   const logs = [];
   const CHUNK = 5000n;
-  for (let to = latest; to >= LOG_DEPLOY_BLOCK && logs.length < limit; to -= CHUNK) {
-    const from = to - CHUNK + 1n > LOG_DEPLOY_BLOCK ? to - CHUNK + 1n : LOG_DEPLOY_BLOCK;
+  for (let to = latest; to >= LOG_DEPLOY_BLOCK2 && logs.length < limit; to -= CHUNK) {
+    const from = to - CHUNK + 1n > LOG_DEPLOY_BLOCK2 ? to - CHUNK + 1n : LOG_DEPLOY_BLOCK2;
     const chunk = await c.getLogs({ address: logAddress(), event: decisionEvent, fromBlock: from, toBlock: to });
     logs.unshift(...chunk);
-    if (from === LOG_DEPLOY_BLOCK) break;
+    if (from === LOG_DEPLOY_BLOCK2) break;
   }
   const [count, head, pHash] = await Promise.all([
     c.readContract({ address: logAddress(), abi: sentinelLogAbi, functionName: "count" }),
@@ -13143,8 +13172,11 @@ async function onchainHistory(limit = 60) {
     [...new Set(recent.map((l) => l.blockNumber))].map(async (b) => blocks.set(b, Number((await c.getBlock({ blockNumber: b })).timestamp)))
   );
   return {
+    network: net.label,
+    chainId: net.chain.id,
     contract: logAddress(),
-    explorer: `https://testnet-explorer.hsk.xyz/address/${logAddress()}`,
+    explorerBase: net.explorer,
+    explorer: `${net.explorer}/address/${logAddress()}`,
     count,
     head,
     policyHash: pHash,

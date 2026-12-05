@@ -5,7 +5,7 @@ import { marketClient, hskFork } from './src/chain.js';
 import { config } from './src/config.js';
 import { Sentinel } from './src/agent.js';
 import { policyHash } from './src/policy.js';
-import { setOnchainPolicy } from './src/onchainLog.js';
+import { setOnchainPolicy, logNet } from './src/onchainLog.js';
 
 const INTERVAL = Number(process.env.INTERVAL_SEC ?? 60);
 const ONCE = process.argv.includes('--once');
@@ -34,7 +34,7 @@ async function tick() {
     for (const r of recs) {
       console.log(` ${icon[r.action]} ${r.headline}`);
       if (r.ai) console.log(`      AI (${r.ai.model}): ${r.ai.decision} — ${r.ai.reason}`);
-      if (r.onchainTx) console.log(`      logged on-chain: https://testnet-explorer.hsk.xyz/tx/${r.onchainTx}`);
+      if (r.onchainTx) console.log(`      logged on-chain: ${logNet().explorer}/tx/${r.onchainTx}`);
       if (r.onchainError) console.log(`      on-chain log failed: ${r.onchainError}`);
     }
   } catch (e) {

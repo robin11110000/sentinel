@@ -12,6 +12,7 @@ import { policyHash } from './src/policy.js';
 import { setOnchainPolicy } from './src/onchainLog.js';
 import { snapshotHandler, historyHandler, publicChatHandler, checkHandler, sendJson } from '../server/handlers.js';
 import { ownerChatHandler, ownerStateHandler } from '../server/owner.js';
+import { stressHandler } from '../server/stress.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const INTERVAL = Number(process.env.INTERVAL_SEC ?? 60);
@@ -46,6 +47,7 @@ createServer(async (req, res) => {
   if (p === '/api/history') return historyHandler(req, res);
   if (p === '/api/chat') return publicChatHandler(req, res);
   if (p === '/api/check') return checkHandler(req, res);
+  if (p === '/api/stress') return stressHandler(req, res);
   if (p === '/api/owner/state') return ownerStateHandler(agent, req, res);
   if (p === '/api/owner/chat' && req.method === 'POST') return ownerChatHandler(agent, req, res);
   if (p === '/api/owner/run' && req.method === 'POST') {

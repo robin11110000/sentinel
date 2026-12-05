@@ -6,6 +6,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const TESTNET = 'https://testnet-explorer.hsk.xyz';
 const MAINNET = 'https://hashkey.blockscout.com';
+let LOG_EXPLORER = TESTNET; // updated from /api/history (testnet now; mainnet once deployed)
 const FLAG_NAMES = ['TWAP_DEVIATION', 'LARGE_SWAP', 'DEPTH', 'NO_EDGE', 'REF_UNRELIABLE', 'ORACLE_STALE', 'RISK_LIMIT', 'AI_SKIP'];
 const FLAG_TEXT = {
   TWAP_DEVIATION: 'price jumped',
@@ -102,13 +103,14 @@ async function getJson(url, opts) {
 const S = { snap: null, snapAt: 0, hist: null, owner: null, isOwner: false, filter: 'all', market: '' };
 
 // ---------- router ----------
-const VIEWS = ['live', 'record', 'how', 'roadmap', 'console'];
+const VIEWS = ['live', 'bait', 'record', 'how', 'roadmap', 'console'];
 function route() {
   let v = location.hash.replace('#', '') || 'live';
   if (!VIEWS.includes(v) || (v === 'console' && !S.isOwner)) v = 'live';
   for (const name of VIEWS) $(`#view-${name}`).hidden = name !== v;
   $$('.tabs a').forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   window.scrollTo({ top: 0 });
+  if (v === 'bait' && !S.bait) loadBait();
 }
 window.addEventListener('hashchange', route);
 
@@ -241,7 +243,7 @@ function feedItem(d) {
           : flags.length ? flags.map((f) => el('span', { class: 'tag', text: f })) : el('span', { text: 'no reason recorded' }))),
     el('div', { class: 'feed-right' },
       el('div', { text: ago(d.ts) }),
-      el('a', { href: `${TESTNET}/tx/${d.tx}`, target: '_blank', rel: 'noopener', title: 'View transaction' }, `${short(d.tx)} ↗`)));
+      el('a', { href: `${LOG_EXPLORER}/tx/${d.tx}`, target: '_blank', rel: 'noopener', title: 'View transaction' }, `${short(d.tx)} ↗`)));
 }
 function renderHistory() {
   const h = S.hist;
@@ -277,6 +279,13 @@ function renderFullFeed() {
 async function loadHistory() {
   try {
     S.hist = await getJson('/api/history');
+    if (S.hist.explorerBase) {
+      LOG_EXPLORER = S.hist.explorerBase;
+      ADDRESSES[0] = [`SentinelLog (${S.hist.network})`, S.hist.contract, LOG_EXPLORER];
+      renderAddresses();
+      const n = $('#log-net');
+      if (n) n.textContent = S.hist.network;
+    }
     renderHistory();
   } catch (e) {
     if (!S.hist) for (const id of ['#feed-preview', '#feed-full']) $(id).replaceChildren(el('div', { class: 'empty', text: `Couldn't load the on-chain record: ${e.message}` }));
@@ -294,8 +303,11 @@ $('#market-filter').addEventListener('change', (e) => {
 });
 
 // ---------- addresses ----------
-$('#addr-table').replaceChildren(...ADDRESSES.map(([label, a, ex]) =>
-  el('div', { class: 'addr-row' }, el('span', { text: label }), el('a', { href: `${ex}/address/${a}`, target: '_blank', rel: 'noopener', text: a }))));
+function renderAddresses() {
+  $('#addr-table').replaceChildren(...ADDRESSES.map(([label, a, ex]) =>
+    el('div', { class: 'addr-row' }, el('span', { text: label }), el('a', { href: `${ex}/address/${a}`, target: '_blank', rel: 'noopener', text: a }))));
+}
+renderAddresses();
 
 // ---------- chat ----------
 // Render a reply safely (no innerHTML): paragraphs, "- " bullets and **bold**.
@@ -386,7 +398,7 @@ function consoleItem(d) {
     el('div', { style: 'min-width:0' }, el('div', { class: 'feed-title', text: title }), el('div', { class: 'feed-meta' }, el('span', { text: consoleReason(d) || '' }))),
     el('div', { class: 'feed-right' },
       el('div', { text: ago(d.ts / 1000) }),
-      d.onchainTx ? el('a', { href: `${TESTNET}/tx/${d.onchainTx}`, target: '_blank', rel: 'noopener' }, 'on-chain ↗') : el('span', { text: 'not recorded' })));
+      d.onchainTx ? el('a', { href: `${LOG_EXPLORER}/tx/${d.onchainTx}`, target: '_blank', rel: 'noopener' }, 'on-chain ↗') : el('span', { text: 'not recorded' })));
 }
 function renderOwner() {
   const st = S.owner;
@@ -549,3 +561,58 @@ const sonar = (() => {
   return { pulse() { if (!still) rings.push({ r: 0, a: 0.45, v: 0.09, lw: 1.6 }, { r: -40, a: 0.25, v: 0.09, lw: 1 }); } };
 })();
 function sonarPulse() { sonar.pulse(); }
+
+// ---------- bait test ----------
+const CHECK_LABEL = { REF_UNRELIABLE: 'Exchange prices agree', TWAP_DEVIATION: 'Price is stable', LARGE_SWAP: 'No bait swaps', NO_EDGE: 'Worth it after fees', DEPTH: 'Pool deep enough' };
+var baitMarket = 'WBTC/USDT'; // var: route() may call loadBait() before this line runs
+function baitCard(s) {
+  const nb = s.naiveBot, se = s.sentinel;
+  const good = s.control ? se.trades : !se.trades;
+  const verdict = se.trades
+    ? `TRADES · ${se.size ? `${se.size.side} ${usd(se.size.usd)}, net edge ${pct(se.size.netEdgePct)}` : ''}`
+    : 'REFUSES';
+  return el('article', { class: `panel bait-card ${s.control ? 'is-control' : ''} ${good ? 'is-good' : 'is-bad'}` },
+    el('div', { class: 'bait-head' },
+      el('span', { class: 'bait-tag', text: s.control ? 'Control' : 'Attack' }),
+      el('h3', { text: s.title })),
+    el('p', { class: 'bait-attack', text: s.attack }),
+    el('div', { class: 'bait-row naive' },
+      el('span', { class: 'bait-who', text: 'Naive bot' }),
+      el('span', { class: `bait-act ${nb.trades ? (s.control ? 'ok' : 'bad') : ''}`, text: nb.trades ? 'TRADES' : 'WAITS' }),
+      el('span', { class: 'bait-says', text: nb.says })),
+    el('div', { class: 'bait-row sentinel' },
+      el('span', { class: 'bait-who', text: 'Sentinel' }),
+      el('span', { class: `bait-act ${good ? 'ok' : 'bad'}`, text: verdict })),
+    se.caughtBy.length ? el('ul', { class: 'bait-caught' }, se.caughtBy.map((c) => el('li', {}, icon('x', 'ic bad'), el('b', { text: CHECK_LABEL[c.check] || c.check }), el('span', { text: c.reason })))) : null,
+    el('p', { class: 'bait-why', text: s.why }));
+}
+async function loadBait() {
+  const grid = $('#bait-grid');
+  $('#bait-run').disabled = true;
+  grid.classList.add('loading');
+  try {
+    const r = await getJson(`/api/stress?market=${encodeURIComponent(baitMarket)}`);
+    S.bait = r;
+    const atk = r.scenarios.filter((x) => !x.control);
+    const fooled = atk.filter((x) => x.naiveBot.trades).length;
+    const refused = atk.filter((x) => !x.sentinel.trades).length;
+    const ctl = r.scenarios.find((x) => x.control);
+    $('#bait-score').replaceChildren(
+      el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Naive bot fooled' }), el('span', { class: 'kpi-value neg', text: `${fooled} / ${atk.length}` })),
+      el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Sentinel refused' }), el('span', { class: 'kpi-value pos', text: `${refused} / ${atk.length}` })),
+      el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Honest trade taken' }), el('span', { class: `kpi-value ${ctl?.sentinel.trades ? 'pos' : 'neg'}`, text: ctl?.sentinel.trades ? 'Yes' : 'No' })),
+      el('div', { class: 'stat-card' }, el('span', { class: 'kpi-label', text: 'Live state' }), el('span', { class: 'mono', text: `block ${Number(r.block).toLocaleString('en-US')} · pool ${price(r.live.spot)} · ref ${price(r.live.reference)}` })));
+    grid.replaceChildren(...r.scenarios.map(baitCard));
+  } catch (e) {
+    grid.replaceChildren(el('div', { class: 'panel empty', text: `Couldn't run the bait test: ${e.message}` }));
+  } finally {
+    grid.classList.remove('loading');
+    $('#bait-run').disabled = false;
+  }
+}
+$$('#bait-market button').forEach((b) => b.addEventListener('click', () => {
+  baitMarket = b.dataset.market;
+  $$('#bait-market button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  loadBait();
+}));
+$('#bait-run').addEventListener('click', loadBait);

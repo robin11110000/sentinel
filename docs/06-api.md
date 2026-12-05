@@ -105,6 +105,26 @@ Returns `400` for an unknown market and `502` if HSK mainnet or the exchanges ca
 
 > Today this endpoint is free. Sentinel is already **connected to HashKey's HSP Agentic Payment** MCP server (QA access approved, all 8 tools listed, HashKey Chain testnet supported; check with `npm run hsp:probe`). Charging per call through HSP is the next step on the [roadmap](09-roadmap.md); no payment has been executed yet.
 
+## `GET /api/stress`
+
+"Try to bait Sentinel." Applies classic manipulation attacks to the **live** market state and runs each through the real integrity engine (`evaluate()` in `agent/src/integrity.ts`). Nothing is sent on-chain. This powers the **Bait it** tab.
+
+```
+GET /api/stress?market=WBTC     (WHSK, WETH, WBTC; default WETH)
+```
+
+Scenarios, each starting from a calm copy of the live pool (pool at the exchange reference, settled TWAP, no big swaps):
+
+| id | Attack | Usually caught by |
+|---|---|---|
+| `genuine` | **Control**: a 1.5% gap that has settled | — Sentinel trades |
+| `pump` / `dump` | One swap of 3× the pool's 1% depth moves the price 3% | `TWAP_DEVIATION`, `LARGE_SWAP` |
+| `fakeref` | One exchange prints 4% above the rest | `REF_UNRELIABLE` |
+| `stale` | A bot prices from HSK Chain's on-chain oracle (real reading, often hours old) | Sentinel ignores oracles: no gap vs exchanges |
+| `thin` | Liquidity pulled until $8 moves the price 1% | `DEPTH` |
+
+Each scenario returns `naiveBot` (`trades`, `gapPct`, `says`) for a bot that trades any gap above the pool fee, and `sentinel` (`trades`, `caughtBy[]` with reasons, `size` when it trades). `stale` appears only for markets with an on-chain oracle (WHSK, WBTC).
+
 ## `GET /api/history`
 
 The most recent on-chain decisions (up to 60) from `SentinelLog` on HSK testnet, newest first.

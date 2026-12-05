@@ -10,6 +10,7 @@ Sentinel is an AI trading agent for [HSKSwap](https://app.hskswap.com) on HSK Ch
 |---|---|
 | 🎥 **Demo video** | https://youtu.be/8ryecU-BSEE |
 | 🌐 **Live app** | https://sentinel-alpha-pink.vercel.app |
+| 🎯 **Try to bait it** (live attack test) | https://sentinel-alpha-pink.vercel.app/#bait |
 | 🔌 **Integrity-check API** | https://sentinel-alpha-pink.vercel.app/api/check?market=WBTC |
 | 📚 **Documentation** | https://sentinel-docs.netlify.app |
 | 📜 **SentinelLog contract** (HSK testnet, chain 133) | [`0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09`](https://testnet-explorer.hsk.xyz/address/0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09) |
@@ -18,7 +19,7 @@ Sentinel is an AI trading agent for [HSKSwap](https://app.hskswap.com) on HSK Ch
 
 ## For judges: test it in 5 minutes
 
-No install, no wallet, no sign-up needed for steps 1–4.
+No install, no wallet, no sign-up needed for steps 1–5.
 
 **1. Watch the live checks** → open https://sentinel-alpha-pink.vercel.app
 - The three boxes are HSKSwap's WHSK, WETH and WBTC pools, read live from HSK mainnet.
@@ -26,20 +27,27 @@ No install, no wallet, no sign-up needed for steps 1–4.
 - The price-gap bar: dots = exchange prices, diamond = HSKSwap price, hatched zone = "too small to be worth it after fees".
 - The yellow box (if shown) lists HSK Chain's on-chain oracles that are stale right now, and therefore ignored.
 
-**2. Ask the AI** → click **Ask Sentinel** (top right) and try:
+**2. Try to bait it** → click **Bait it** (or open https://sentinel-alpha-pink.vercel.app/#bait)
+- Five classic attacks (pump, dump, fake exchange price, trusting HSK's stale on-chain oracle, pulled liquidity) are applied to the **live** pool state and run through Sentinel's **real** integrity engine. Plus one control: a genuine, settled gap.
+- Each card shows what a naive gap-chasing bot does (it trades, every time) next to Sentinel's verdict and the exact check that caught it.
+- The control matters: Sentinel **does** take the honest trade, so it isn't just refusing everything.
+- Switch markets at the top. On WBTC, a bot trusting HSK Chain's SUPRA BTC/USD feed (hundreds of hours old) would see a fake ~30% discount.
+- Nothing is sent on-chain. Same data as `GET /api/stress?market=WBTC`.
+
+**3. Ask the AI** → click **Ask Sentinel** (top right) and try:
 - *"Is the WBTC gap real?"*
 - *"Why don't you trust HSK's on-chain price feeds?"*
 
 It answers from the live data and is told to be honest about uncertainty. It is read-only: it cannot change anything.
 
-**3. Read the on-chain record** → click **Record**
+**4. Read the on-chain record** → click **Record**
 - Filter by **Trades** or **Refusals**. Each row is an entry in the `SentinelLog` contract, with the reasons (flags) that fired.
 - The top boxes show the entry count, the current chain head (latest hash) and the active risk-policy hash.
 - Verify it yourself in the [testnet explorer](https://testnet-explorer.hsk.xyz/address/0xFd1ae3B13dd52aAB851563d93E7f5333AF76af09). If the explorer is down (it was during submission), any HSK testnet RPC can read the `Decision` events. See [docs → on-chain record](https://sentinel-docs.netlify.app/onchain-record.html).
 
-**4. Call the API like another trading bot would** → open https://sentinel-alpha-pink.vercel.app/api/check?market=WBTC (also try `WETH`, `WHSK`, or `nope` to see the error). [What the response means ↓](#reading-the-api-response)
+**5. Call the API like another trading bot would** → open https://sentinel-alpha-pink.vercel.app/api/check?market=WBTC (also try `WETH`, `WHSK`, or `nope` to see the error). [What the response means ↓](#reading-the-api-response)
 
-**5. (Optional) Run the agent and owner console yourself**
+**6. (Optional) Run the agent and owner console yourself**
 
 ```bash
 git clone https://github.com/robin11110000/sentinel && cd sentinel
@@ -174,6 +182,8 @@ head = keccak256(head, id, market, action, flags, amount, refPrice, price, evide
 - Only the configured agent can write; only the owner can change the agent or policy, or pause it.
 - Foundry tests: [`contracts/test/SentinelLog.t.sol`](contracts/test/SentinelLog.t.sol) (8 passing).
 
+**Mainnet-ready.** The log network is a setting (`LOG_NETWORK=testnet|mainnet`); the agent, API and Record tab all follow it, with explorer links switching to `hashkey.blockscout.com`. Deploying to HSK mainnet is one command: `npm run deploy:mainnet` (dry run: prints balance and cost, sends nothing) then `npm run deploy:mainnet -- --yes`. It writes `deployments/hsk-mainnet.json` and switches Sentinel over. Estimated against mainnet: **537,793 gas ≈ 0.27 HSK (≈ $0.02)** to deploy, ≈ 0.05 HSK per logged decision. If the wallet runs low, the agent skips the on-chain write instead of failing (`LOG_MIN_BALANCE`).
+
 ## Owner control
 
 - **Public dashboard** (Vercel): live verdicts, the on-chain record, a read-only chat and the API.
@@ -220,7 +230,7 @@ Contracts: `docker run --rm -v "$PWD/contracts:/work" -w /work ghcr.io/foundry-r
 
 - **Unaudited prototype.** Paper trading by default: fills use real HSKSwap QuoterV2 quotes, but no funds move on mainnet. Live mode is not implemented.
 - **What's not recorded on-chain:** "no opportunity" holds, and repeats of the same refusal within 30 minutes (to save gas). On-chain logging is best-effort: a fill can succeed if its log fails (known issue, on the roadmap).
-- **Not yet demonstrated:** a live attack (sandwich / pump-bait) against Sentinel. The fork-based attack demo is next on the roadmap.
+- **Attack demo:** the *Bait it* tab replays attacks on live market state through the real engine (simulated attacks, not on-chain ones). An on-chain attack on a mainnet fork is still on the roadmap.
 - Integrity checks are heuristics with hand-set thresholds; they reduce manipulation risk, they don't eliminate it.
 - Exchange prices are fetched off-chain; the evidence hash makes them auditable after the fact, not trustless.
 - HSP: connected and tools discovered; no payment executed yet.
