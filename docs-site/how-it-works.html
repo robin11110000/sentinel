@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>How Sentinel decides · Sentinel Docs</title>
-  <meta name="description" content="Every cycle , Sentinel runs this pipeline for each market. Each stage can stop the trade. Only the last stages involve the AI or the chain." />
+  <meta name="description" content="Every cycle , Sentinel runs this pipeline for each market. Each stage can stop the trade. Only the last stages involve the AI or the chain." />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -184,7 +184,7 @@
 <tr>
 <td>Stop-loss</td>
 <td>3%</td>
-<td>If units Sentinel bought fall 3% below their average cost (measured at the exchange reference price), they&#39;re sold (action <code>STOP</code>). It&#39;s checked every cycle before any new trade, and it doesn&#39;t wait for the integrity checks, the risk limits or the AI. It needs a trusted reference price; see <a href="security.html#limitations-by-design">limitations</a>.</td>
+<td>If units Sentinel bought fall 3% below their average cost (measured at the exchange reference price), they&#39;re sold (action <code>STOP</code>). It&#39;s checked every cycle before any new trade, and it doesn&#39;t wait for the integrity checks, the risk limits or the AI. It needs a trusted reference price; see <a href="security.html#design-notes">design notes</a>.</td>
 </tr>
 </tbody></table></div>
 <h2 id="5-ai-review"><a class="anchor" href="#5-ai-review" aria-label="Link to this section">#</a>5. AI review</h2>
@@ -233,6 +233,6 @@
       <p class="nav-title">On this page</p><ul><li><a href="#1-observe">1. Observe</a></li><li><a href="#2-find-a-gap-and-size-the-trade">2. Find a gap and size the trade</a></li><li><a href="#3-integrity-checks-code-no-ai">3. Integrity checks (code, no AI)</a></li><li><a href="#4-risk-limits-code-no-ai">4. Risk limits (code, no AI)</a></li><li><a href="#5-ai-review">5. AI review</a></li><li><a href="#6-quote-and-execute">6. Quote and execute</a></li><li><a href="#7-record">7. Record</a></li><li><a href="#the-risk-policy-and-its-hash">The risk policy and its hash</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

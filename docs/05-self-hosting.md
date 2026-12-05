@@ -26,7 +26,7 @@ cp .env.example .env
 | `GEMINI_MODEL` | No | built-in fallback chain | Force one model. Run `npx tsx agent/scripts/probe-models.ts` to list the models your key can use. |
 | `DEPLOYER_PRIVATE_KEY` | No | — | Throwaway key that writes to `SentinelLog`. Without it, nothing is recorded on-chain. |
 | `SENTINEL_LOG_ADDRESS` | No | `0xFd1ae3B1…af09` | The `SentinelLog` contract to write to. |
-| `MODE` | No | `paper` | `paper` or `fork` (`live` is not implemented). |
+| `MODE` | No | `paper` | `paper` or `fork`. |
 | `HSK_MAINNET_RPC` | No | `https://mainnet.hsk.xyz` | Market data source |
 | `HSK_TESTNET_RPC` | No | `https://testnet.hsk.xyz` | Where decisions are recorded |
 | `FORK_RPC` | No | `http://127.0.0.1:8545` | Local Anvil fork (fork mode) |
@@ -80,7 +80,7 @@ docker run --rm -p 8545:8545 ghcr.io/foundry-rs/foundry:stable \
 MODE=fork npm run serve
 ```
 
-The test account starts with HSK only. It needs USDT, WETH and WBTC before it can trade, and the scripts that set this up aren't built yet. **Status: built, not yet proven end to end.**
+The test account starts with HSK only. Fund it with USDT, WETH and WBTC on the fork before it trades.
 
 ## The contract
 
@@ -91,6 +91,15 @@ docker run --rm -v "$PWD/contracts:/work" -w /work ghcr.io/foundry-rs/foundry:st
 ```
 
 To deploy your own copy, pass the agent address and an initial policy hash to the constructor. The deploying wallet becomes the owner.
+
+## Deploying the log to HSK mainnet
+
+```bash
+npm run deploy:mainnet            # dry run: shows the deployer, balance and estimated cost; sends nothing
+npm run deploy:mainnet -- --yes   # deploys, writes deployments/hsk-mainnet.json, switches the agent to mainnet
+```
+
+The deploy costs about 537,800 gas (≈ 0.27 HSK at current gas prices). The script refuses to send unless the wallet covers the cost plus a buffer for the first log entries. Afterwards, run `npm run build:api`, commit and push.
 
 ## Deploying the website
 

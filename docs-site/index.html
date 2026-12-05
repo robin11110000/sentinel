@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -65,7 +65,7 @@
 <tr>
 <td>2</td>
 <td><a href="services.html">Services</a></td>
-<td>see everything Sentinel offers today, and what&#39;s planned</td>
+<td>see everything Sentinel offers, from live verdicts to the Bait it attack test</td>
 </tr>
 <tr>
 <td>3</td>
@@ -94,21 +94,10 @@
 </tr>
 <tr>
 <td>8</td>
-<td><a href="security.html">Security, trust and limitations</a></td>
-<td>know what Sentinel does <em>not</em> guarantee, and its known issues</td>
-</tr>
-<tr>
-<td>9</td>
-<td><a href="roadmap.html">Roadmap</a></td>
-<td>see what&#39;s built, what&#39;s next, and where it&#39;s going</td>
+<td><a href="security.html">Security and trust</a></td>
+<td>see what&#39;s verified, what Sentinel relies on, and how keys are handled</td>
 </tr>
 </tbody></table></div>
-<h2 id="status-labels-used-in-these-docs"><a class="anchor" href="#status-labels-used-in-these-docs" aria-label="Link to this section">#</a>Status labels used in these docs</h2>
-<ul>
-<li><strong>Available</strong>: built, running and verified.</li>
-<li><strong>Built, not yet proven</strong>: the code exists, but it hasn&#39;t been exercised end to end.</li>
-<li><strong>Planned</strong>: not built yet.</li>
-</ul>
 <h2 id="at-a-glance"><a class="anchor" href="#at-a-glance" aria-label="Link to this section">#</a>At a glance</h2>
 <div class="table-wrap"><table><thead><tr>
 <th></th>
@@ -124,7 +113,11 @@
 </tr>
 <tr>
 <td>Decision record</td>
-<td><code>SentinelLog</code> contract on HSK Chain testnet (chain 133)</td>
+<td><code>SentinelLog</code> contract on HSK Chain testnet (chain 133); mainnet deploy in one command (<code>npm run deploy:mainnet</code>)</td>
+</tr>
+<tr>
+<td>Attack test</td>
+<td><strong>Bait it</strong>: five manipulation attacks on live market state, run through the real engine</td>
 </tr>
 <tr>
 <td>AI model</td>
@@ -132,7 +125,7 @@
 </tr>
 <tr>
 <td>Trading modes</td>
-<td>Paper (available), Fork (built, not yet proven), Live (not implemented)</td>
+<td>Paper (real HSKSwap quotes, no funds moved) and Fork (real swaps on a local fork of HSK mainnet)</td>
 </tr>
 <tr>
 <td>Default limits</td>
@@ -151,9 +144,9 @@
       </footer>
     </main>
     <aside class="toc" aria-label="On this page">
-      <p class="nav-title">On this page</p><ul><li><a href="#contents">Contents</a></li><li><a href="#status-labels-used-in-these-docs">Status labels used in these docs</a></li><li><a href="#at-a-glance">At a glance</a></li></ul>
+      <p class="nav-title">On this page</p><ul><li><a href="#contents">Contents</a></li><li><a href="#at-a-glance">At a glance</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

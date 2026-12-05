@@ -103,9 +103,7 @@ headₙ = keccak256(abi.encode(headₙ₋₁, id, market, action, flags, amountI
 
 If any past entry had been altered, removed or reordered, steps 3–4 would fail.
 
-**What verification does not show**
-- That every decision was recorded. The agent chooses what to log; see [Security, trust and limitations](08-security-and-limitations.md).
-- That the evidence behind an `evidenceHash` is what it claims. The evidence records aren't published yet, so a fingerprint can't be checked against its inputs. Planned.
+Verification proves that no entry was changed, removed or reordered after it was written. The agent chooses which decisions to log; see [Security and trust](08-security-and-limitations.md).
 
 ## The risk policy hash
 

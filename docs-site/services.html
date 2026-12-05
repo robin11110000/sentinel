@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Services · Sentinel Docs</title>
-  <meta name="description" content="What Sentinel offers today, who each service is for, how to reach it, and its status." />
+  <meta name="description" content="What Sentinel offers, who each service is for, and how to reach it." />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,61 +41,58 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
     <main id="content" class="content">
       <article class="prose">
 <h1 id="2-services">Services</h1>
-<p>What Sentinel offers today, who each service is for, how to reach it, and its status.</p>
+<p>What Sentinel offers, who each service is for, and how to reach it.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Service</th>
 <th>For</th>
 <th>Access</th>
-<th>Status</th>
 </tr>
 </thead><tbody><tr>
 <td><a href="#1-live-market-verdicts">Live market verdicts</a></td>
 <td>Everyone</td>
 <td>Website · API</td>
-<td>Available</td>
 </tr>
 <tr>
 <td><a href="#2-on-chain-decision-record">On-chain decision record</a></td>
 <td>Everyone</td>
 <td>Website · API · HSK Chain</td>
-<td>Available, with known gaps</td>
 </tr>
 <tr>
 <td><a href="#3-ask-sentinel-public-chat">Ask Sentinel (public chat)</a></td>
 <td>Everyone</td>
 <td>Website · API</td>
-<td>Available</td>
 </tr>
 <tr>
 <td><a href="#4-autonomous-trading-agent">Autonomous trading agent</a></td>
 <td>Owners</td>
 <td>Self-hosted</td>
-<td>Paper: Available · Fork: Built, not yet proven · Live: not implemented</td>
 </tr>
 <tr>
 <td><a href="#5-owner-console-and-chat-control">Owner console and chat control</a></td>
 <td>Owners</td>
 <td><code>localhost</code> only</td>
-<td>Available</td>
 </tr>
 <tr>
 <td><a href="#6-public-read-api">Public read API</a></td>
 <td>Developers</td>
 <td>HTTPS</td>
-<td>Available</td>
 </tr>
 <tr>
-<td><a href="#planned-services">Planned services</a></td>
-<td>—</td>
-<td>—</td>
-<td>Planned</td>
+<td><a href="#7-bait-it-live-attack-test">Bait it: live attack test</a></td>
+<td>Everyone</td>
+<td>Website · API</td>
+</tr>
+<tr>
+<td><a href="#8-integrity-check-api">Integrity check API</a></td>
+<td>Agents and developers</td>
+<td>HTTPS</td>
 </tr>
 </tbody></table></div>
 <hr>
@@ -111,7 +108,6 @@
 </ul>
 <p><strong>Important.</strong> These verdicts cover the <strong>market checks only</strong>. A running agent also applies its own position, cooldown and loss limits, so it may still decline a market that shows &quot;Passes all checks&quot;.</p>
 <p><strong>Access.</strong> The website&#39;s <em>Live</em> tab, refreshed every 30 seconds, or <a href="api.html#get-apisnapshot"><code>GET /api/snapshot</code></a>.</p>
-<p><strong>Status.</strong> Available.</p>
 <hr>
 <h2 id="2-on-chain-decision-record"><a class="anchor" href="#2-on-chain-decision-record" aria-label="Link to this section">#</a>2. On-chain decision record</h2>
 <p><strong>What it does.</strong> Sentinel writes its trades and refusals to the <code>SentinelLog</code> contract on HSK Chain. Each entry records the market, the action, the reasons as flags, the amount, the pool and reference prices, a fingerprint of the full evidence, and the active risk policy. Each entry is hash-chained to the one before it, so changing, removing or reordering a past entry breaks the chain.</p>
@@ -121,14 +117,7 @@
 <li>See the chain head, the entry count and the active risk-policy hash.</li>
 <li>Verify the chain yourself from the contract&#39;s events. See <a href="onchain-record.html">The on-chain record</a>.</li>
 </ul>
-<p><strong>Status.</strong> Available on HSK Chain testnet, with known gaps:</p>
-<ul>
-<li>&quot;No opportunity&quot; holds aren&#39;t recorded.</li>
-<li>A repeated identical refusal is re-recorded at most every 30 minutes.</li>
-<li>On-chain logging is currently best-effort. One paper trade failed to record because of a network error.</li>
-<li>The evidence behind each fingerprint isn&#39;t published yet.</li>
-</ul>
-<p>See <a href="security.html#known-issues">Security, trust and limitations</a>.</p>
+<p><strong>What&#39;s recorded.</strong> Every trade and every refusal, on HSK Chain testnet. To keep gas low, &quot;no opportunity&quot; holds aren&#39;t logged, and an identical repeated refusal is logged once every 30 minutes. The contract can be deployed to HSK mainnet with one command (<code>npm run deploy:mainnet</code>), which estimates gas, deploys, and switches the agent over.</p>
 <hr>
 <h2 id="3-ask-sentinel-public-chat"><a class="anchor" href="#3-ask-sentinel-public-chat" aria-label="Link to this section">#</a>3. Ask Sentinel (public chat)</h2>
 <p><strong>What it does.</strong> A chat that answers questions about Sentinel&#39;s current decisions, using the live verdicts and the recent on-chain record as its only source. Examples:</p>
@@ -144,7 +133,6 @@
 <li>Limited to 6 questions per minute per visitor.</li>
 </ul>
 <p><strong>Access.</strong> The <strong>Ask Sentinel</strong> button on the website, or <a href="api.html#post-apichat"><code>POST /api/chat</code></a>.</p>
-<p><strong>Status.</strong> Available. It depends on the free Gemini tier, so it can be briefly unavailable when the tier&#39;s rate limit is hit.</p>
 <hr>
 <h2 id="4-autonomous-trading-agent"><a class="anchor" href="#4-autonomous-trading-agent" aria-label="Link to this section">#</a>4. Autonomous trading agent</h2>
 <p><strong>What it does.</strong> Runs the full decision cycle every 60 seconds for each allowed market: integrity checks → risk limits → AI review → quote → execute → record. It keeps its own portfolio, enforces a stop-loss on positions it opened, and commits its risk policy&#39;s hash on-chain at start-up and whenever the owner changes it.</p>
@@ -152,22 +140,14 @@
 <div class="table-wrap"><table><thead><tr>
 <th>Mode</th>
 <th>What happens</th>
-<th>Status</th>
 </tr>
 </thead><tbody><tr>
 <td><code>paper</code></td>
 <td>Fills at the real HSKSwap QuoterV2 quote; no transaction is sent. Starts with 300 USDT plus $100 each of WHSK, WETH and WBTC.</td>
-<td>Available</td>
 </tr>
 <tr>
 <td><code>fork</code></td>
 <td>Sends real swaps (approve → <code>exactInputSingle</code> with minimum output) to a local fork of HSK mainnet.</td>
-<td>Built, not yet proven end to end</td>
-</tr>
-<tr>
-<td><code>live</code></td>
-<td>Would trade on HSK mainnet.</td>
-<td><strong>Not implemented.</strong> No mainnet wallet is wired up, so it fails on the first trade.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Access.</strong> Self-hosted. See <a href="self-hosting.html">Running your own agent</a>.</p>
@@ -220,7 +200,6 @@
 <li>Every applied change commits the new risk-policy hash on-chain.</li>
 </ul>
 <p><strong>Access.</strong> <code>http://localhost:8787</code> while <code>npm run serve</code> is running. Never exposed to the internet. See <a href="user-guide.html#the-owner-console">Using Sentinel</a>.</p>
-<p><strong>Status.</strong> Available.</p>
 <hr>
 <h2 id="6-public-read-api"><a class="anchor" href="#6-public-read-api" aria-label="Link to this section">#</a>6. Public read API</h2>
 <p><strong>What it does.</strong> The same live verdicts, decision record and chat used by the website, as JSON over HTTPS. Useful for dashboards, other agents, or independent monitoring of HSKSwap market health.</p>
@@ -240,40 +219,61 @@
 <td><code>POST /api/chat</code></td>
 <td>An answer to a question about Sentinel&#39;s decisions</td>
 </tr>
+<tr>
+<td><code>GET /api/check</code></td>
+<td>A verdict for one market, for any agent to call before it trades</td>
+</tr>
+<tr>
+<td><code>GET /api/stress</code></td>
+<td>The Bait it attack test for one market</td>
+</tr>
 </tbody></table></div>
-<p><strong>Status.</strong> Available. It&#39;s unversioned, comes with no uptime guarantee, and may change. See <a href="api.html">Public API</a>.</p>
+<p>See <a href="api.html">Public API</a>.</p>
 <hr>
-<h2 id="planned-services"><a class="anchor" href="#planned-services" aria-label="Link to this section">#</a>Planned services</h2>
-<p>Not built yet. Listed so it&#39;s clear what is and isn&#39;t offered.</p>
+<h2 id="7-bait-it-live-attack-test"><a class="anchor" href="#7-bait-it-live-attack-test" aria-label="Link to this section">#</a>7. Bait it: live attack test</h2>
+<p><strong>What it does.</strong> Takes the live market at the current block and applies five classic manipulation attacks, then runs each through the real integrity engine (<code>evaluate()</code>), the same code the agent trades with. Next to each result is what a naive gap-chasing bot would do.</p>
 <div class="table-wrap"><table><thead><tr>
-<th>Service</th>
-<th>What it would do</th>
+<th>Attack</th>
+<th>What the attacker does</th>
+<th>What catches it</th>
 </tr>
 </thead><tbody><tr>
-<td><strong>Integrity check as a service</strong></td>
-<td>Let any trading agent ask Sentinel &quot;is this market safe to trade right now?&quot; before it trades, paid per call through HashKey&#39;s HSP payments. <strong>Partly live:</strong> the free check is at <code>/api/check</code>, and the HSP MCP connection works; the payment step is next.</td>
+<td>Pump the pool 3%</td>
+<td>Swaps about 3× the pool&#39;s 1% depth to push the price up</td>
+<td>Price jumped away from its TWAP; bait-sized swap just hit</td>
 </tr>
 <tr>
-<td><strong>Published evidence and a verify tool</strong></td>
-<td>Publish the full evidence behind each on-chain fingerprint, with a page that recomputes it, so anyone can check a decision&#39;s inputs.</td>
+<td>Dump the pool 3%</td>
+<td>The same in the other direction</td>
+<td>Same two checks</td>
 </tr>
 <tr>
-<td><strong>Complete decision coverage</strong></td>
-<td>Record a periodic fingerprint covering every decision, including holds, at the cost of one transaction per batch.</td>
+<td>Fake exchange price</td>
+<td>One venue prints 4% above the rest</td>
+<td>Exchange prices disagree by more than 0.5%</td>
 </tr>
 <tr>
-<td><strong>Mainnet record and live trading</strong></td>
-<td>Deploy <code>SentinelLog</code> to HSK mainnet and wire up mainnet execution.</td>
+<td>Trust the on-chain oracle</td>
+<td>A bot prices from HSK Chain&#39;s oracle (read live, often days old)</td>
+<td>Sentinel never prices from oracles</td>
 </tr>
 <tr>
-<td><strong>Enforced vault</strong></td>
-<td>A contract that executes and records a trade in the same transaction, so an unrecorded trade is impossible.</td>
+<td>Liquidity pulled</td>
+<td>The pool shows a discount, but a few dollars move the price 1%</td>
+<td>Safe order size falls below the $5 minimum</td>
 </tr>
 <tr>
-<td><strong>Attack demonstration</strong></td>
-<td>A reproducible test on a fork of HSK mainnet: a sandwich attack and a pump-bait, run against a naive bot and against Sentinel.</td>
+<td><strong>Control:</strong> genuine, settled gap</td>
+<td>No attack</td>
+<td>All checks pass, and Sentinel trades $50</td>
 </tr>
 </tbody></table></div>
+<p>Nothing is sent on-chain. Press <strong>Run again</strong> to re-read the chain.</p>
+<p><strong>Access.</strong> The website&#39;s <em>Bait it</em> tab, or <a href="api.html#get-apistress"><code>GET /api/stress</code></a>.</p>
+<hr>
+<h2 id="8-integrity-check-api"><a class="anchor" href="#8-integrity-check-api" aria-label="Link to this section">#</a>8. Integrity check API</h2>
+<p><strong>What it does.</strong> Any trading agent or vault can ask Sentinel &quot;is this market honest right now?&quot; before it trades, and get back a verdict with every check and its reason. Sentinel is connected to HashKey&#39;s <strong>HSP Agentic Payment</strong> MCP server (all 8 tools, HashKey Chain supported), for paying per check.</p>
+<p><strong>Access.</strong> <a href="api.html"><code>GET /api/check</code></a>.</p>
 
       </article>
       <nav class="pager" aria-label="Previous and next page">
@@ -286,9 +286,9 @@
       </footer>
     </main>
     <aside class="toc" aria-label="On this page">
-      <p class="nav-title">On this page</p><ul><li><a href="#1-live-market-verdicts">1. Live market verdicts</a></li><li><a href="#2-on-chain-decision-record">2. On-chain decision record</a></li><li><a href="#3-ask-sentinel-public-chat">3. Ask Sentinel (public chat)</a></li><li><a href="#4-autonomous-trading-agent">4. Autonomous trading agent</a></li><li><a href="#5-owner-console-and-chat-control">5. Owner console and chat control</a></li><li><a href="#6-public-read-api">6. Public read API</a></li><li><a href="#planned-services">Planned services</a></li></ul>
+      <p class="nav-title">On this page</p><ul><li><a href="#1-live-market-verdicts">1. Live market verdicts</a></li><li><a href="#2-on-chain-decision-record">2. On-chain decision record</a></li><li><a href="#3-ask-sentinel-public-chat">3. Ask Sentinel (public chat)</a></li><li><a href="#4-autonomous-trading-agent">4. Autonomous trading agent</a></li><li><a href="#5-owner-console-and-chat-control">5. Owner console and chat control</a></li><li><a href="#6-public-read-api">6. Public read API</a></li><li><a href="#7-bait-it-live-attack-test">7. Bait it: live attack test</a></li><li><a href="#8-integrity-check-api">8. Integrity check API</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

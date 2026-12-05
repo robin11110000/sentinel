@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Product overview · Sentinel Docs</title>
-  <meta name="description" content="Sentinel is an autonomous AI trading agent for HSKSwap, the Uniswap-V3-style decentralized exchange on HSK Chain." />
+  <meta name="description" content="Sentinel is an autonomous AI trading agent for HSKSwap, the Uniswap-V3-style decentralized exchange on HSK Chain." />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -138,12 +138,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="current-status"><a class="anchor" href="#current-status" aria-label="Link to this section">#</a>Current status</h2>
-<p>Sentinel is an <strong>unaudited hackathon prototype</strong>.</p>
+<p>Sentinel is a hackathon prototype, running live today.</p>
 <ul>
-<li>It runs in <strong>paper mode</strong> by default. Trades are filled at real HSKSwap quotes, but no funds move.</li>
-<li>The integrity checks are unit-tested and run live against real market data.</li>
-<li>Its protection against real attacks has <strong>not yet been demonstrated</strong> in a controlled test.</li>
-<li>See <a href="security.html">Security, trust and limitations</a> for the full list, including known issues.</li>
+<li>It runs in <strong>paper mode</strong> by default: trades are filled at real HSKSwap QuoterV2 quotes, without moving funds.</li>
+<li>The integrity checks are unit-tested and run live against real market data every cycle.</li>
+<li>The <strong>Bait it</strong> tab applies five classic manipulation attacks (pump, dump, fake exchange price, stale oracle, pulled liquidity) to the live market and runs them through the same engine the agent trades with. A naive gap-chasing bot falls for all five; Sentinel refuses all five, and still takes a genuine, settled gap.</li>
+<li>See <a href="security.html">Security and trust</a> for what Sentinel relies on and how it&#39;s verified.</li>
 </ul>
 
       </article>
@@ -160,6 +160,6 @@
       <p class="nav-title">On this page</p><ul><li><a href="#what-sentinel-is">What Sentinel is</a></li><li><a href="#why-it-exists">Why it exists</a></li><li><a href="#who-its-for">Who it's for</a></li><li><a href="#the-product-at-a-glance">The product at a glance</a></li><li><a href="#current-status">Current status</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

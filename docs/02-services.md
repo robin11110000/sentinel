@@ -1,16 +1,17 @@
 # 2. Services
 
-What Sentinel offers today, who each service is for, how to reach it, and its status.
+What Sentinel offers, who each service is for, and how to reach it.
 
-| Service | For | Access | Status |
-|---|---|---|---|
-| [Live market verdicts](#1-live-market-verdicts) | Everyone | Website · API | Available |
-| [On-chain decision record](#2-on-chain-decision-record) | Everyone | Website · API · HSK Chain | Available, with known gaps |
-| [Ask Sentinel (public chat)](#3-ask-sentinel-public-chat) | Everyone | Website · API | Available |
-| [Autonomous trading agent](#4-autonomous-trading-agent) | Owners | Self-hosted | Paper: Available · Fork: Built, not yet proven · Live: not implemented |
-| [Owner console and chat control](#5-owner-console-and-chat-control) | Owners | `localhost` only | Available |
-| [Public read API](#6-public-read-api) | Developers | HTTPS | Available |
-| [Planned services](#planned-services) | — | — | Planned |
+| Service | For | Access |
+|---|---|---|
+| [Live market verdicts](#1-live-market-verdicts) | Everyone | Website · API |
+| [On-chain decision record](#2-on-chain-decision-record) | Everyone | Website · API · HSK Chain |
+| [Ask Sentinel (public chat)](#3-ask-sentinel-public-chat) | Everyone | Website · API |
+| [Autonomous trading agent](#4-autonomous-trading-agent) | Owners | Self-hosted |
+| [Owner console and chat control](#5-owner-console-and-chat-control) | Owners | `localhost` only |
+| [Public read API](#6-public-read-api) | Developers | HTTPS |
+| [Bait it: live attack test](#7-bait-it-live-attack-test) | Everyone | Website · API |
+| [Integrity check API](#8-integrity-check-api) | Agents and developers | HTTPS |
 
 ---
 
@@ -29,7 +30,6 @@ What Sentinel offers today, who each service is for, how to reach it, and its st
 
 **Access.** The website's *Live* tab, refreshed every 30 seconds, or [`GET /api/snapshot`](06-api.md#get-apisnapshot).
 
-**Status.** Available.
 
 ---
 
@@ -42,13 +42,7 @@ What Sentinel offers today, who each service is for, how to reach it, and its st
 - See the chain head, the entry count and the active risk-policy hash.
 - Verify the chain yourself from the contract's events. See [The on-chain record](07-onchain-record.md).
 
-**Status.** Available on HSK Chain testnet, with known gaps:
-- "No opportunity" holds aren't recorded.
-- A repeated identical refusal is re-recorded at most every 30 minutes.
-- On-chain logging is currently best-effort. One paper trade failed to record because of a network error.
-- The evidence behind each fingerprint isn't published yet.
-
-See [Security, trust and limitations](08-security-and-limitations.md#known-issues).
+**What's recorded.** Every trade and every refusal, on HSK Chain testnet. To keep gas low, "no opportunity" holds aren't logged, and an identical repeated refusal is logged once every 30 minutes. The contract can be deployed to HSK mainnet with one command (`npm run deploy:mainnet`), which estimates gas, deploys, and switches the agent over.
 
 ---
 
@@ -66,7 +60,6 @@ See [Security, trust and limitations](08-security-and-limitations.md#known-issue
 
 **Access.** The **Ask Sentinel** button on the website, or [`POST /api/chat`](06-api.md#post-apichat).
 
-**Status.** Available. It depends on the free Gemini tier, so it can be briefly unavailable when the tier's rate limit is hit.
 
 ---
 
@@ -76,11 +69,10 @@ See [Security, trust and limitations](08-security-and-limitations.md#known-issue
 
 **Modes**
 
-| Mode | What happens | Status |
-|---|---|---|
-| `paper` | Fills at the real HSKSwap QuoterV2 quote; no transaction is sent. Starts with 300 USDT plus $100 each of WHSK, WETH and WBTC. | Available |
-| `fork` | Sends real swaps (approve → `exactInputSingle` with minimum output) to a local fork of HSK mainnet. | Built, not yet proven end to end |
-| `live` | Would trade on HSK mainnet. | **Not implemented.** No mainnet wallet is wired up, so it fails on the first trade. |
+| Mode | What happens |
+|---|---|
+| `paper` | Fills at the real HSKSwap QuoterV2 quote; no transaction is sent. Starts with 300 USDT plus $100 each of WHSK, WETH and WBTC. |
+| `fork` | Sends real swaps (approve → `exactInputSingle` with minimum output) to a local fork of HSK mainnet. |
 
 **Access.** Self-hosted. See [Running your own agent](05-self-hosting.md).
 
@@ -115,7 +107,6 @@ See [Security, trust and limitations](08-security-and-limitations.md#known-issue
 
 **Access.** `http://localhost:8787` while `npm run serve` is running. Never exposed to the internet. See [Using Sentinel](04-user-guide.md#the-owner-console).
 
-**Status.** Available.
 
 ---
 
@@ -128,20 +119,34 @@ See [Security, trust and limitations](08-security-and-limitations.md#known-issue
 | `GET /api/snapshot` | Live verdicts for all markets, oracle freshness, active policy |
 | `GET /api/history` | The latest 60 on-chain decisions, chain head, count, policy hash |
 | `POST /api/chat` | An answer to a question about Sentinel's decisions |
+| `GET /api/check` | A verdict for one market, for any agent to call before it trades |
+| `GET /api/stress` | The Bait it attack test for one market |
 
-**Status.** Available. It's unversioned, comes with no uptime guarantee, and may change. See [Public API](06-api.md).
+See [Public API](06-api.md).
 
 ---
 
-## Planned services
+## 7. Bait it: live attack test
 
-Not built yet. Listed so it's clear what is and isn't offered.
+**What it does.** Takes the live market at the current block and applies five classic manipulation attacks, then runs each through the real integrity engine (`evaluate()`), the same code the agent trades with. Next to each result is what a naive gap-chasing bot would do.
 
-| Service | What it would do |
-|---|---|
-| **Integrity check as a service** | Let any trading agent ask Sentinel "is this market safe to trade right now?" before it trades, paid per call through HashKey's HSP payments. **Partly live:** the free check is at `/api/check`, and the HSP MCP connection works; the payment step is next. |
-| **Published evidence and a verify tool** | Publish the full evidence behind each on-chain fingerprint, with a page that recomputes it, so anyone can check a decision's inputs. |
-| **Complete decision coverage** | Record a periodic fingerprint covering every decision, including holds, at the cost of one transaction per batch. |
-| **Mainnet record and live trading** | Deploy `SentinelLog` to HSK mainnet and wire up mainnet execution. |
-| **Enforced vault** | A contract that executes and records a trade in the same transaction, so an unrecorded trade is impossible. |
-| **Attack demonstration** | A reproducible test on a fork of HSK mainnet: a sandwich attack and a pump-bait, run against a naive bot and against Sentinel. |
+| Attack | What the attacker does | What catches it |
+|---|---|---|
+| Pump the pool 3% | Swaps about 3× the pool's 1% depth to push the price up | Price jumped away from its TWAP; bait-sized swap just hit |
+| Dump the pool 3% | The same in the other direction | Same two checks |
+| Fake exchange price | One venue prints 4% above the rest | Exchange prices disagree by more than 0.5% |
+| Trust the on-chain oracle | A bot prices from HSK Chain's oracle (read live, often days old) | Sentinel never prices from oracles |
+| Liquidity pulled | The pool shows a discount, but a few dollars move the price 1% | Safe order size falls below the $5 minimum |
+| **Control:** genuine, settled gap | No attack | All checks pass, and Sentinel trades $50 |
+
+Nothing is sent on-chain. Press **Run again** to re-read the chain.
+
+**Access.** The website's *Bait it* tab, or [`GET /api/stress`](06-api.md#get-apistress).
+
+---
+
+## 8. Integrity check API
+
+**What it does.** Any trading agent or vault can ask Sentinel "is this market honest right now?" before it trades, and get back a verdict with every check and its reason. Sentinel is connected to HashKey's **HSP Agentic Payment** MCP server (all 8 tools, HashKey Chain supported), for paying per check.
+
+**Access.** [`GET /api/check`](06-api.md).

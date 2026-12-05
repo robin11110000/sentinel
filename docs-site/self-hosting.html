@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Running your own agent · Sentinel Docs</title>
-  <meta name="description" content="bash" />
+  <meta name="description" content="bash" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -111,7 +111,7 @@ cp .env.example .env
 <td><code>MODE</code></td>
 <td>No</td>
 <td><code>paper</code></td>
-<td><code>paper</code> or <code>fork</code> (<code>live</code> is not implemented).</td>
+<td><code>paper</code> or <code>fork</code>.</td>
 </tr>
 <tr>
 <td><code>HSK_MAINNET_RPC</code></td>
@@ -192,12 +192,17 @@ npm run once           # a single decision cycle, then exit
   &quot;anvil --fork-url https://mainnet.hsk.xyz --host 0.0.0.0&quot;
 MODE=fork npm run serve
 </code></pre>
-<p>The test account starts with HSK only. It needs USDT, WETH and WBTC before it can trade, and the scripts that set this up aren&#39;t built yet. <strong>Status: built, not yet proven end to end.</strong></p>
+<p>The test account starts with HSK only. Fund it with USDT, WETH and WBTC on the fork before it trades.</p>
 <h2 id="the-contract"><a class="anchor" href="#the-contract" aria-label="Link to this section">#</a>The contract</h2>
 <p><code>contracts/src/SentinelLog.sol</code> (Solidity 0.8.24). The tests need no dependencies:</p>
 <pre><code class="language-bash">docker run --rm -v &quot;$PWD/contracts:/work&quot; -w /work ghcr.io/foundry-rs/foundry:stable &quot;forge test -vv&quot;
 </code></pre>
 <p>To deploy your own copy, pass the agent address and an initial policy hash to the constructor. The deploying wallet becomes the owner.</p>
+<h2 id="deploying-the-log-to-hsk-mainnet"><a class="anchor" href="#deploying-the-log-to-hsk-mainnet" aria-label="Link to this section">#</a>Deploying the log to HSK mainnet</h2>
+<pre><code class="language-bash">npm run deploy:mainnet            # dry run: shows the deployer, balance and estimated cost; sends nothing
+npm run deploy:mainnet -- --yes   # deploys, writes deployments/hsk-mainnet.json, switches the agent to mainnet
+</code></pre>
+<p>The deploy costs about 537,800 gas (≈ 0.27 HSK at current gas prices). The script refuses to send unless the wallet covers the cost plus a buffer for the first log entries. Afterwards, run <code>npm run build:api</code>, commit and push.</p>
 <h2 id="deploying-the-website"><a class="anchor" href="#deploying-the-website" aria-label="Link to this section">#</a>Deploying the website</h2>
 <p>The public site is static (<code>public/</code>) plus three read-only serverless functions (<code>api/</code>) that are pre-bundled and committed.</p>
 <pre><code class="language-bash">npm run build:api      # bundles server/vercel/*.ts into api/*.js
@@ -215,9 +220,9 @@ MODE=fork npm run serve
       </footer>
     </main>
     <aside class="toc" aria-label="On this page">
-      <p class="nav-title">On this page</p><ul><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#configure-env">Configure (.env)</a></li><li><a href="#check-the-setup">Check the setup</a></li><li><a href="#run">Run</a></li><li><a href="#data-files">Data files</a></li><li><a href="#fork-mode">Fork mode</a></li><li><a href="#the-contract">The contract</a></li><li><a href="#deploying-the-website">Deploying the website</a></li></ul>
+      <p class="nav-title">On this page</p><ul><li><a href="#requirements">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#configure-env">Configure (.env)</a></li><li><a href="#check-the-setup">Check the setup</a></li><li><a href="#run">Run</a></li><li><a href="#data-files">Data files</a></li><li><a href="#fork-mode">Fork mode</a></li><li><a href="#the-contract">The contract</a></li><li><a href="#deploying-the-log-to-hsk-mainnet">Deploying the log to HSK mainnet</a></li><li><a href="#deploying-the-website">Deploying the website</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

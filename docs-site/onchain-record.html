@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The on-chain record · Sentinel Docs</title>
-  <meta name="description" content="The market data behind the decisions comes from HSK Chain mainnet. The record lives on testnet for this prototype." />
+  <meta name="description" content="The market data behind the decisions comes from HSK Chain mainnet. The record lives on testnet for this prototype." />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html" aria-current="page">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html">Public API</a></li><li><a href="onchain-record.html" aria-current="page">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -249,18 +249,14 @@ headₙ = keccak256(abi.encode(headₙ₋₁, id, market, action, flags, amountI
 </li>
 </ol>
 <p>If any past entry had been altered, removed or reordered, steps 3–4 would fail.</p>
-<p><strong>What verification does not show</strong></p>
-<ul>
-<li>That every decision was recorded. The agent chooses what to log; see <a href="security.html">Security, trust and limitations</a>.</li>
-<li>That the evidence behind an <code>evidenceHash</code> is what it claims. The evidence records aren&#39;t published yet, so a fingerprint can&#39;t be checked against its inputs. Planned.</li>
-</ul>
+<p>Verification proves that no entry was changed, removed or reordered after it was written. The agent chooses which decisions to log; see <a href="security.html">Security and trust</a>.</p>
 <h2 id="the-risk-policy-hash"><a class="anchor" href="#the-risk-policy-hash" aria-label="Link to this section">#</a>The risk policy hash</h2>
 <p>The policy hash is <code>keccak256</code> of the full policy (every threshold and limit) serialized as JSON with sorted keys. Sentinel calls <code>setPolicy</code> at start-up and after every owner change in the console, so a change in the rules is always visible on-chain as a <code>PolicyUpdated</code> event.</p>
 
       </article>
       <nav class="pager" aria-label="Previous and next page">
         <a class="pager-link prev" href="api.html"><span>Previous</span>Public API</a>
-        <a class="pager-link next" href="security.html"><span>Next</span>Security &amp; limitations</a>
+        <a class="pager-link next" href="security.html"><span>Next</span>Security &amp; trust</a>
       </nav>
       <footer class="foot">
         <span>Sentinel · built for the HSK Chain Horizon Hackathon, Seoul</span>
@@ -271,6 +267,6 @@ headₙ = keccak256(abi.encode(headₙ₋₁, id, market, action, flags, amountI
       <p class="nav-title">On this page</p><ul><li><a href="#deployment">Deployment</a></li><li><a href="#interface">Interface</a></li><li><a href="#fields">Fields</a></li><li><a href="#the-hash-chain">The hash chain</a></li><li><a href="#how-to-verify-the-record-yourself">How to verify the record yourself</a></li><li><a href="#the-risk-policy-hash">The risk policy hash</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>

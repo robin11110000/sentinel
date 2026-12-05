@@ -34,7 +34,7 @@ https://sentinel-alpha-pink.vercel.app. No account or wallet is needed.
 
 ### How it works
 
-The decision pipeline, the four threats Sentinel guards against, its honest limits, and the contract and pool addresses.
+The decision pipeline, the four threats Sentinel guards against, its design, and the contract and pool addresses.
 
 ### Ask Sentinel
 

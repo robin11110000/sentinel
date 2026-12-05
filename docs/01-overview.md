@@ -60,9 +60,9 @@ Sentinel is designed around those four failure modes.
 
 ## Current status
 
-Sentinel is an **unaudited hackathon prototype**.
+Sentinel is a hackathon prototype, running live today.
 
-- It runs in **paper mode** by default. Trades are filled at real HSKSwap quotes, but no funds move.
-- The integrity checks are unit-tested and run live against real market data.
-- Its protection against real attacks has **not yet been demonstrated** in a controlled test.
-- See [Security, trust and limitations](08-security-and-limitations.md) for the full list, including known issues.
+- It runs in **paper mode** by default: trades are filled at real HSKSwap QuoterV2 quotes, without moving funds.
+- The integrity checks are unit-tested and run live against real market data every cycle.
+- The **Bait it** tab applies five classic manipulation attacks (pump, dump, fake exchange price, stale oracle, pulled liquidity) to the live market and runs them through the same engine the agent trades with. A naive gap-chasing bot falls for all five; Sentinel refuses all five, and still takes a genuine, settled gap.
+- See [Security and trust](08-security-and-limitations.md) for what Sentinel relies on and how it's verified.

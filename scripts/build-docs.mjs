@@ -21,8 +21,7 @@ const NAV = [
   { group: 'Reference', pages: [
     { src: '06-api.md', out: 'api.html', label: 'Public API' },
     { src: '07-onchain-record.md', out: 'onchain-record.html', label: 'On-chain record' },
-    { src: '08-security-and-limitations.md', out: 'security.html', label: 'Security & limitations' },
-    { src: '09-roadmap.md', out: 'roadmap.html', label: 'Roadmap' },
+    { src: '08-security-and-limitations.md', out: 'security.html', label: 'Security & trust' },
   ] },
 ];
 const PAGES = NAV.flatMap((g) => g.pages);

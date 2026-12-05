@@ -71,7 +71,7 @@ Applied after the integrity checks. Any failure records the flag `RISK_LIMIT`.
 | Minimum order | $5 | If the limits shrink the order below this, it's refused. |
 | Cooldown | 5 minutes per market | No new trade in a market within 5 minutes of the last. |
 | Daily loss limit | $10 | No new trades for the rest of the UTC day once reached. |
-| Stop-loss | 3% | If units Sentinel bought fall 3% below their average cost (measured at the exchange reference price), they're sold (action `STOP`). It's checked every cycle before any new trade, and it doesn't wait for the integrity checks, the risk limits or the AI. It needs a trusted reference price; see [limitations](08-security-and-limitations.md#limitations-by-design). |
+| Stop-loss | 3% | If units Sentinel bought fall 3% below their average cost (measured at the exchange reference price), they're sold (action `STOP`). It's checked every cycle before any new trade, and it doesn't wait for the integrity checks, the risk limits or the AI. It needs a trusted reference price; see [design notes](08-security-and-limitations.md#design-notes). |
 
 ## 5. AI review
 

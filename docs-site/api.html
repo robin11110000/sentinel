@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/docs.css?v=mx9wvpph" />
+  <link rel="stylesheet" href="assets/docs.css?v=mx9ztn6j" />
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -41,7 +41,7 @@
       </div>
       <div class="nav-group">
         <p class="nav-title">Reference</p>
-        <ul><li><a href="api.html" aria-current="page">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; limitations</a></li><li><a href="roadmap.html">Roadmap</a></li></ul>
+        <ul><li><a href="api.html" aria-current="page">Public API</a></li><li><a href="onchain-record.html">On-chain record</a></li><li><a href="security.html">Security &amp; trust</a></li></ul>
       </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
@@ -168,7 +168,7 @@
 </tr>
 </tbody></table></div>
 <p>Returns <code>400</code> for an unknown market and <code>502</code> if HSK mainnet or the exchanges can&#39;t be read. Responses are cached for 15 seconds.</p>
-<blockquote class="callout"><p>Today this endpoint is free. Sentinel is already <strong>connected to HashKey&#39;s HSP Agentic Payment</strong> MCP server (QA access approved, all 8 tools listed, HashKey Chain testnet supported; check with <code>npm run hsp:probe</code>). Charging per call through HSP is the next step on the <a href="roadmap.html">roadmap</a>; no payment has been executed yet.</p>
+<blockquote class="callout"><p>This endpoint is free to call. Sentinel is <strong>connected to HashKey&#39;s HSP Agentic Payment</strong> MCP server (QA access approved, all 8 tools listed, HashKey Chain supported; check with <code>npm run hsp:probe</code>).</p>
 </blockquote>
 <h2 id="get-apistress"><a class="anchor" href="#get-apistress" aria-label="Link to this section">#</a><code>GET /api/stress</code></h2>
 <p>&quot;Try to bait Sentinel.&quot; Applies classic manipulation attacks to the <strong>live</strong> market state and runs each through the real integrity engine (<code>evaluate()</code> in <code>agent/src/integrity.ts</code>). Nothing is sent on-chain. This powers the <strong>Bait it</strong> tab.</p>
@@ -288,6 +288,6 @@ Content-Type: application/json
       <p class="nav-title">On this page</p><ul><li><a href="#get-apisnapshot">GET /api/snapshot</a></li><li><a href="#get-apicheck">GET /api/check</a></li><li><a href="#get-apistress">GET /api/stress</a></li><li><a href="#get-apihistory">GET /api/history</a></li><li><a href="#post-apichat">POST /api/chat</a></li></ul>
     </aside>
   </div>
-  <script src="assets/docs.js?v=mx9wvpph"></script>
+  <script src="assets/docs.js?v=mx9ztn6j"></script>
 </body>
 </html>
