@@ -564,7 +564,7 @@ function sonarPulse() { sonar.pulse(); }
 
 // ---------- bait test ----------
 const CHECK_LABEL = { REF_UNRELIABLE: 'Exchange prices agree', TWAP_DEVIATION: 'Price is stable', LARGE_SWAP: 'No bait swaps', NO_EDGE: 'Worth it after fees', DEPTH: 'Pool deep enough' };
-var baitMarket = 'WBTC/USDT'; // var: route() may call loadBait() before this line runs
+var baitMarket = baitMarket || 'WBTC/USDT';
 function baitCard(s) {
   const nb = s.naiveBot, se = s.sentinel;
   const good = s.control ? se.trades : !se.trades;
@@ -591,6 +591,7 @@ async function loadBait() {
   $('#bait-run').disabled = true;
   grid.classList.add('loading');
   try {
+    baitMarket = baitMarket || 'WBTC/USDT'; // may still be unset when route() runs on a direct #bait load
     const r = await getJson(`/api/stress?market=${encodeURIComponent(baitMarket)}`);
     S.bait = r;
     const atk = r.scenarios.filter((x) => !x.control);
